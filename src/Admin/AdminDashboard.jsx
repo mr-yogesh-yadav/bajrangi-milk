@@ -29,6 +29,7 @@ function AdminDashboard() {
   const [search, setSearch] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
   const [cowPrice, setCowPrice] = useState("");
   const [buffaloPrice, setBuffaloPrice] = useState("");
   const [settingsLoading, setSettingsLoading] = useState(false);
@@ -204,7 +205,46 @@ useEffect(() => {
       setUpdatingId(null);
     }
   };
+const deleteOrder = async (orderId) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to permanently delete this order?"
+  );
 
+  if (!confirmDelete) return;
+
+  try {
+    setDeletingId(orderId);
+
+    const response = await fetch(`${API_URL}/orders/${orderId}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (response.status === 401 || response.status === 403) {
+      sessionStorage.removeItem("adminToken");
+      navigate("/admin", { replace: true });
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to delete order.");
+    }
+
+    setOrders((previous) =>
+      previous.filter((order) => order._id !== orderId)
+    );
+
+    alert("Order deleted successfully!");
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    setDeletingId(null);
+  }
+};
   const handleLogout = () => {
     sessionStorage.removeItem("adminToken");
     navigate("/admin", { replace: true });
@@ -504,18 +544,28 @@ useEffect(() => {
                           {new Date(order.createdAt).toLocaleString("en-IN")}
                         </span>
 
-                        <select
-                          value={order.status}
-                          disabled={updatingId === order._id}
-                          onChange={(e) =>
-                            updateOrderStatus(order._id, e.target.value)
-                          }
-                        >
-                          <option value="Pending">Pending</option>
-                          <option value="Confirmed">Confirmed</option>
-                          <option value="Delivered">Delivered</option>
-                          <option value="Cancelled">Cancelled</option>
-                        </select>
+                        <div className="order-actions">
+  <select
+    value={order.status}
+    disabled={updatingId === order._id}
+    onChange={(e) =>
+      updateOrderStatus(order._id, e.target.value)
+    }
+  >
+    <option value="Pending">Pending</option>
+    <option value="Confirmed">Confirmed</option>
+    <option value="Delivered">Delivered</option>
+    <option value="Cancelled">Cancelled</option>
+  </select>
+
+  <button
+    className="delete-order-button"
+    onClick={() => deleteOrder(order._id)}
+    disabled={deletingId === order._id}
+  >
+    {deletingId === order._id ? "Deleting..." : "Delete"}
+  </button>
+</div>
                       </div>
                     </article>
                   ))}
