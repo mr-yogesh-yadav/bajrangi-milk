@@ -150,6 +150,40 @@ router.patch("/orders/:id/status", adminAuth, async (req, res) => {
     });
   }
 });
+// Delete Order
+router.delete("/orders/:id", adminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order ID.",
+      });
+    }
+
+    const deletedOrder = await Order.findByIdAndDelete(id);
+
+    if (!deletedOrder) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Order deleted successfully.",
+    });
+  } catch (error) {
+    console.error("Delete Order Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete order.",
+    });
+  }
+});
 // GET: Milk prices
 router.get("/settings", adminAuth, async (req, res) => {
   try {
