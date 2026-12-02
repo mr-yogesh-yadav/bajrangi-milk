@@ -18,10 +18,7 @@ import {
 } from "react-icons/fa";
 import "./AdminDashboard.css";
 
-const API_URL = `${
-  import.meta.env.VITE_API_URL || "http://localhost:5000"
-}/api/admin`;
-
+const API_URL = "https://bajrangi-milk-backend.onrender.com/api/admin";
 function AdminDashboard() {
   const navigate = useNavigate();
 
