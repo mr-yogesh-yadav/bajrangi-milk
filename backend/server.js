@@ -147,7 +147,10 @@ if (!settings) {
     message: "Milk prices are not configured yet.",
   });
 }
-
+const pricePerLitre =
+  milkType === "Cow"
+    ? settings.cowPrice
+    : settings.buffaloPrice;
 // Calculate price on the server
 if (
   typeof pricePerLitre !== "number" ||
