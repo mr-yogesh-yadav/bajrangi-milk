@@ -20,6 +20,18 @@ const customerSchema = new mongoose.Schema(
       default: "",
     },
 
+    cowPrice: {
+      type: Number,
+      min: 0,
+      default: null,
+    },
+
+    buffaloPrice: {
+      type: Number,
+      min: 0,
+      default: null,
+    },
+
     balance: {
       type: Number,
       default: 0,

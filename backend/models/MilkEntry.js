@@ -6,6 +6,7 @@ const milkEntrySchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Customer",
       required: true,
+      index: true,
     },
 
     date: {
@@ -34,6 +35,7 @@ const milkEntrySchema = new mongoose.Schema(
     totalAmount: {
       type: Number,
       required: true,
+      min: 0,
     },
   },
   { timestamps: true }
