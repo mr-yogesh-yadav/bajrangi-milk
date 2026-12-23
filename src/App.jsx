@@ -4,11 +4,12 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Navbar from "./Component/Navbar";
 import Hero from "./Component/Hero";
-import MilkCollection from "./Component/MilkCollection";
+import About from "./Component/About";
 import OurStory from "./Component/OurStory";
 import Delivery from "./Component/Delivery";
 import Order from "./Component/Order";
 import Footer from "./Component/Footer";
+import FloatingContact from "./Component/FloatingContact";
 
 import AdminLogin from "./Admin/AdminLogin";
 import AdminDashboard from "./Admin/AdminDashboard";
@@ -19,12 +20,13 @@ function Home() {
       <Navbar />
       <main>
         <Hero />
-        <MilkCollection />
+        <About />
         <OurStory />
         <Delivery />
         <Order />
       </main>
       <Footer />
+      <FloatingContact />
     </>
   );
 }

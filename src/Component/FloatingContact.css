@@ -1,0 +1,211 @@
+/* ================================
+   THEME TOKENS (MATCHING NAVBAR)
+================================ */
+:root {
+  --fc-bg: #141414;
+  --fc-sage: #BDDA9F;
+  --fc-sage-border: rgba(189, 218, 159, 0.32);
+  --fc-pink: #E9145E;
+  --fc-pink-hover: #ff2672;
+  --fc-white: #ffffff;
+}
+
+/* ================================
+   KEYFRAMES
+================================ */
+@keyframes fcPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fcShine {
+  0% {
+    left: -120%;
+  }
+  42%, 100% {
+    left: 150%;
+  }
+}
+
+/* ================================
+   FLOATING STACK (LEFT BOTTOM)
+================================ */
+.floating-contact {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 998;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+
+  animation: fcPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ================================
+   BASE BUTTON STYLE
+================================ */
+.floating-btn {
+  position: relative;
+  overflow: hidden;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 18px 0 12px;
+  border-radius: 999px;
+  text-decoration: none;
+
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+
+  transition:
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.floating-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.floating-label {
+  text-align: left;
+  line-height: 1;
+}
+
+/* ================================
+   CALL BUTTON (TOP)
+================================ */
+.floating-call {
+  background: var(--fc-bg);
+  color: var(--fc-white);
+  border: 1px solid var(--fc-sage-border);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.floating-call .floating-icon {
+  background: rgba(189, 218, 159, 0.16);
+  color: var(--fc-sage);
+}
+
+.floating-call:hover {
+  background: var(--fc-sage);
+  color: var(--fc-bg);
+  border-color: var(--fc-sage);
+  transform: translateY(-3px) translateX(2px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+}
+
+.floating-call:hover .floating-icon {
+  background: var(--fc-bg);
+  color: var(--fc-sage);
+  transform: rotate(-12deg) scale(1.06);
+}
+
+/* ================================
+   WHATSAPP BUTTON (BOTTOM)
+================================ */
+.floating-whatsapp {
+  background: var(--fc-pink);
+  color: var(--fc-white);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 26px rgba(233, 20, 94, 0.4);
+}
+
+.floating-whatsapp::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.34),
+    transparent
+  );
+  transform: skewX(-22deg);
+  animation: fcShine 4.5s ease-in-out 1.2s infinite;
+}
+
+.floating-whatsapp .floating-icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--fc-white);
+  font-size: 16px;
+}
+
+.floating-whatsapp:hover {
+  background: var(--fc-pink-hover);
+  color: var(--fc-white);
+  transform: translateY(-3px) translateX(2px);
+  box-shadow: 0 16px 32px rgba(233, 20, 94, 0.52);
+}
+
+.floating-whatsapp:hover .floating-icon {
+  background: var(--fc-white);
+  color: var(--fc-pink);
+  transform: scale(1.08) rotate(-8deg);
+}
+
+/* ================================
+   MOBILE RESPONSIVE
+================================ */
+@media (max-width: 650px) {
+  .floating-contact {
+    bottom: 18px;
+    left: 16px;
+    gap: 10px;
+  }
+
+  .floating-btn {
+    height: 46px;
+    padding: 0 15px 0 10px;
+    font-size: 12px;
+  }
+
+  .floating-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+}
+
+/* ================================
+   REDUCED MOTION
+================================ */
+@media (prefers-reduced-motion: reduce) {
+  .floating-contact,
+  .floating-btn,
+  .floating-icon,
+  .floating-whatsapp::after {
+    animation: none;
+    transition: none;
+  }
+
+  .floating-btn:hover {
+    transform: none;
+  }
+}

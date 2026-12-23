@@ -3,8 +3,6 @@ import { IoSend, IoCheckmarkCircle } from "react-icons/io5";
 import "./Order.css";
 import Reveal from "../Component/Reveal";
 
-
-
 function Order() {
   const [form, setForm] = useState({
     name: "",
@@ -14,9 +12,10 @@ function Order() {
     quantity: "1",
     instructions: "",
   });
+
   const [milkPrices, setMilkPrices] = useState(null);
-const [priceLoading, setPriceLoading] = useState(true);
-const [priceError, setPriceError] = useState("");
+  const [priceLoading, setPriceLoading] = useState(true);
+  const [priceError, setPriceError] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,34 +24,34 @@ const [priceError, setPriceError] = useState("");
     text: "",
   });
 
-const price = milkPrices ? milkPrices[form.milkType] : 0;
+  const price = milkPrices ? milkPrices[form.milkType] : 0;
+  const quantity = Number(form.quantity) || 0;
+  const total = price * quantity;
 
-const quantity = Number(form.quantity) || 0;
-
-const total = price * quantity;
   useEffect(() => {
-  const fetchMilkPrices = async () => {
-    try {
-      const response = await fetch(
-        "https://bajrangi-milk-backend.onrender.com/api/prices"
-      );
+    const fetchMilkPrices = async () => {
+      try {
+        const response = await fetch(
+          "https://bajrangi-milk-backend.onrender.com/api/prices"
+        );
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Unable to load milk prices.");
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to load milk prices.");
+        }
+
+        setMilkPrices(data.prices);
+      } catch (error) {
+        setPriceError(error.message);
+      } finally {
+        setPriceLoading(false);
       }
+    };
 
-      setMilkPrices(data.prices);
-    } catch (error) {
-      setPriceError(error.message);
-    } finally {
-      setPriceLoading(false);
-    }
-  };
+    fetchMilkPrices();
+  }, []);
 
-  fetchMilkPrices();
-}, []);
   useEffect(() => {
     if (!showSuccess) return;
 
@@ -62,6 +61,7 @@ const total = price * quantity;
 
     return () => clearTimeout(timer);
   }, [showSuccess]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -141,20 +141,23 @@ const total = price * quantity;
     });
 
     try {
-      const response = await fetch("https://bajrangi-milk-backend.onrender.com/api/orders", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: cleanName,
-          phone: form.phone,
-          address: cleanAddress,
-          milkType: form.milkType,
-          quantity,
-          instructions: cleanInstructions,
-        }),
-      });
+      const response = await fetch(
+        "https://bajrangi-milk-backend.onrender.com/api/orders",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: cleanName,
+            phone: form.phone,
+            address: cleanAddress,
+            milkType: form.milkType,
+            quantity,
+            instructions: cleanInstructions,
+          }),
+        }
+      );
 
       const data = await response.json();
 
@@ -189,207 +192,229 @@ const total = price * quantity;
 
   return (
     <section className="order-section" id="order">
-      <Reveal>
-        <div className="order-heading">
-          <span>✳ FRESH MILK, YOUR WAY</span>
+      <div className="order-container">
+        <Reveal>
+          <div className="order-heading">
+            <span className="order-tag">
+              <span className="order-tag-dot" />
+              <span>FRESH MILK, YOUR WAY</span>
+            </span>
 
-          <h2>
-            Place Your
-            <span> Order.</span>
-          </h2>
+            <h2>
+              Place Your
+              <span> Order.</span>
+            </h2>
 
-          <p>
-            Fill in your details and get fresh milk delivered to your doorstep.
-          </p>
-        </div>
-      </Reveal>
-
-      <Reveal delay={150}>
-  {showSuccess ? (
-    <div className="order-success">
-      <IoCheckmarkCircle className="success-icon" />
-
-      <h2>Congratulations!</h2>
-
-      <p>Your Order Has Been Placed Successfully.</p>
-
-      <span>
-        Thank you for choosing Bajrangi Milk.
-        Your fresh milk order is received.
-      </span>
-    </div>
-  ) : (
-    <form className="order-form" onSubmit={handleOrder} noValidate>
-          <div className="order-fields">
-            <div className="order-field">
-              <label htmlFor="order-name">Full Name *</label>
-
-              <input
-                id="order-name"
-                type="text"
-                name="name"
-                placeholder="Enter your name"
-                value={form.name}
-                onChange={handleChange}
-                maxLength={50}
-                required
-              />
-
-              {errors.name && (
-                <span className="field-error">{errors.name}</span>
-              )}
-            </div>
-
-            <div className="order-field">
-              <label htmlFor="order-phone">Mobile Number *</label>
-
-              <input
-                id="order-phone"
-                type="tel"
-                name="phone"
-                placeholder="Enter 10 digit number"
-                value={form.phone}
-                onChange={handleChange}
-                inputMode="numeric"
-                maxLength={10}
-                required
-              />
-
-              {errors.phone && (
-                <span className="field-error">{errors.phone}</span>
-              )}
-            </div>
-
-            <div className="order-field full-width">
-              <label htmlFor="order-address">Delivery Address *</label>
-
-              <textarea
-                id="order-address"
-                name="address"
-                placeholder="Enter your complete address"
-                value={form.address}
-                onChange={handleChange}
-                minLength={10}
-                maxLength={200}
-                required
-              />
-
-              {errors.address && (
-                <span className="field-error">{errors.address}</span>
-              )}
-            </div>
-
-            <div className="order-field">
-              <label htmlFor="order-milk">Select Milk *</label>
-
-              <select
-                id="order-milk"
-                name="milkType"
-                value={form.milkType}
-                onChange={handleChange}
-                required
-              >
-                <option value="Cow">Cow Milk</option>
-                <option value="Buffalo">Buffalo Milk</option>
-              </select>
-            </div>
-
-            <div className="order-field">
-              <label htmlFor="order-quantity">Quantity (Litres) *</label>
-
-              <input
-                id="order-quantity"
-                type="text"
-                name="quantity"
-                placeholder="Enter quantity"
-                inputMode="numeric"
-                value={form.quantity}
-                onChange={handleChange}
-                required
-              />
-
-              {errors.quantity && (
-                <span className="field-error">{errors.quantity}</span>
-              )}
-            </div>
-
-            <div className="order-field full-width">
-              <label htmlFor="order-instructions">Special Instructions</label>
-
-              <textarea
-                id="order-instructions"
-                name="instructions"
-                placeholder="Any delivery instructions..."
-                value={form.instructions}
-                onChange={handleChange}
-                minLength={5}
-                maxLength={150}
-              />
-
-              {errors.instructions && (
-                <span className="field-error">{errors.instructions}</span>
-              )}
-            </div>
-          </div>
-
-          
-<div className="order-summary">
-  <div>
-    <span>Selected Milk</span>
-    <h3>{form.milkType} Milk</h3>
-  </div>
-
-  <div>
-    <span>Quantity</span>
-    <h3>{quantity} Litre</h3>
-  </div>
-
-  <div>
-    <span>Price Per Litre</span>
-    <h3>
-      {priceLoading
-        ? "Loading..."
-        : milkPrices
-          ? `₹${price}`
-          : "Unavailable"}
-    </h3>
-  </div>
-
-  <div>
-  <span>Total Amount</span>
-  <h3>
-    {priceLoading || !milkPrices ? "—" : `₹${total}`}
-  </h3>
-</div>
-</div>
-
-
-          <button
-            type="submit"
-            className="order-submit"
-           disabled={isSubmitting || priceLoading || !milkPrices || !!priceError}
-          >
-            <IoSend />
-            {isSubmitting ? "Placing Order..." : "Order Now"}
-            {!isSubmitting && <span>↗</span>}
-          </button>
-
-          {submitMessage.text && (
-            <p
-              className={`order-response ${submitMessage.type}`}
-              role="status"
-              aria-live="polite"
-            >
-              {submitMessage.text}
+            <p>
+              Fill in your details and get fresh milk delivered to your doorstep.
             </p>
-          )}
+          </div>
+        </Reveal>
 
-          <p className="order-note">
-            Your order details will be securely submitted to Bajrangi Milk.
-          </p>
+        <Reveal delay={150}>
+          {showSuccess ? (
+            <div className="order-success" role="status" aria-live="polite">
+              <IoCheckmarkCircle className="success-icon" />
+
+              <h2>Congratulations!</h2>
+
+              <p>Your Order Has Been Placed Successfully.</p>
+
+              <span>
+                Thank you for choosing Bajrangi Milk.
+                Your fresh milk order is received.
+              </span>
+            </div>
+          ) : (
+            <form className="order-form" onSubmit={handleOrder} noValidate>
+              <div className="order-fields">
+                <div className={`order-field ${errors.name ? "has-error" : ""}`}>
+                  <label htmlFor="order-name">Full Name *</label>
+
+                  <input
+                    id="order-name"
+                    type="text"
+                    name="name"
+                    placeholder="Enter your name"
+                    value={form.name}
+                    onChange={handleChange}
+                    maxLength={50}
+                    aria-invalid={Boolean(errors.name)}
+                    required
+                  />
+
+                  {errors.name && (
+                    <span className="field-error">{errors.name}</span>
+                  )}
+                </div>
+
+                <div className={`order-field ${errors.phone ? "has-error" : ""}`}>
+                  <label htmlFor="order-phone">Mobile Number *</label>
+
+                  <input
+                    id="order-phone"
+                    type="tel"
+                    name="phone"
+                    placeholder="Enter 10 digit number"
+                    value={form.phone}
+                    onChange={handleChange}
+                    inputMode="numeric"
+                    maxLength={10}
+                    aria-invalid={Boolean(errors.phone)}
+                    required
+                  />
+
+                  {errors.phone && (
+                    <span className="field-error">{errors.phone}</span>
+                  )}
+                </div>
+
+                <div
+                  className={`order-field full-width ${
+                    errors.address ? "has-error" : ""
+                  }`}
+                >
+                  <label htmlFor="order-address">Delivery Address *</label>
+
+                  <textarea
+                    id="order-address"
+                    name="address"
+                    placeholder="Enter your complete address"
+                    value={form.address}
+                    onChange={handleChange}
+                    minLength={10}
+                    maxLength={200}
+                    aria-invalid={Boolean(errors.address)}
+                    required
+                  />
+
+                  {errors.address && (
+                    <span className="field-error">{errors.address}</span>
+                  )}
+                </div>
+
+                <div className="order-field">
+                  <label htmlFor="order-milk">Select Milk *</label>
+
+                  <select
+                    id="order-milk"
+                    name="milkType"
+                    value={form.milkType}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="Cow">Cow Milk</option>
+                    <option value="Buffalo">Buffalo Milk</option>
+                  </select>
+                </div>
+
+                <div
+                  className={`order-field ${errors.quantity ? "has-error" : ""}`}
+                >
+                  <label htmlFor="order-quantity">Quantity (Litres) *</label>
+
+                  <input
+                    id="order-quantity"
+                    type="text"
+                    name="quantity"
+                    placeholder="Enter quantity"
+                    inputMode="numeric"
+                    value={form.quantity}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(errors.quantity)}
+                    required
+                  />
+
+                  {errors.quantity && (
+                    <span className="field-error">{errors.quantity}</span>
+                  )}
+                </div>
+
+                <div
+                  className={`order-field full-width ${
+                    errors.instructions ? "has-error" : ""
+                  }`}
+                >
+                  <label htmlFor="order-instructions">Special Instructions</label>
+
+                  <textarea
+                    id="order-instructions"
+                    name="instructions"
+                    placeholder="Any delivery instructions..."
+                    value={form.instructions}
+                    onChange={handleChange}
+                    minLength={5}
+                    maxLength={150}
+                    aria-invalid={Boolean(errors.instructions)}
+                  />
+
+                  {errors.instructions && (
+                    <span className="field-error">{errors.instructions}</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="order-summary">
+                <div className="summary-item">
+                  <span>Selected Milk</span>
+                  <h3>{form.milkType} Milk</h3>
+                </div>
+
+                <div className="summary-item">
+                  <span>Quantity</span>
+                  <h3>{quantity} Litre</h3>
+                </div>
+
+                <div className="summary-item">
+                  <span>Price Per Litre</span>
+                  <h3>
+                    {priceLoading
+                      ? "Loading..."
+                      : milkPrices
+                        ? `₹${price}`
+                        : "Unavailable"}
+                  </h3>
+                </div>
+
+                <div className="summary-item summary-total">
+                  <span>Total Amount</span>
+                  <h3>
+                    {priceLoading || !milkPrices ? "—" : `₹${total}`}
+                  </h3>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="order-submit"
+                disabled={
+                  isSubmitting || priceLoading || !milkPrices || !!priceError
+                }
+              >
+                <IoSend className="order-send-icon" />
+                <span>{isSubmitting ? "Placing Order..." : "Order Now"}</span>
+                {!isSubmitting && (
+                  <span className="order-arrow" aria-hidden="true">↗</span>
+                )}
+              </button>
+
+              {submitMessage.text && (
+                <p
+                  className={`order-response ${submitMessage.type}`}
+                  role="status"
+                  aria-live="polite"
+                >
+                  {submitMessage.text}
+                </p>
+              )}
+
+              <p className="order-note">
+                Your order details will be securely submitted to Bajrangi Milk.
+              </p>
             </form>
-  )}
-</Reveal>
+          )}
+        </Reveal>
+      </div>
     </section>
   );
 }
