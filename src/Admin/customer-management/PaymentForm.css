@@ -1,0 +1,17 @@
+.cm-payment-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+  border-radius: 10px;
+  background: #e3eee1;
+  color: #28643a;
+}
+
+.cm-payment-preview strong {
+  font-size: 23px;
+}
+
+.cm-payment-due {
+  color: #b34d43;
+}

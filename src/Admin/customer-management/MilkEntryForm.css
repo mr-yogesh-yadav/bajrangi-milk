@@ -1,0 +1,13 @@
+.cm-bill-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+  border-radius: 10px;
+  background: #e9eddf;
+  color: #183d2b;
+}
+
+.cm-bill-preview strong {
+  font-size: 23px;
+}

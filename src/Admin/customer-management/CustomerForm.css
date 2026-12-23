@@ -1,0 +1,39 @@
+.cm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.cm-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #183d2b;
+}
+
+.cm-form input,
+.cm-form select,
+.cm-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 12px;
+  border: 1px solid #d8ddcf;
+  border-radius: 8px;
+  background: #fbfaf6;
+  color: #26352b;
+  font: inherit;
+}
+
+.cm-form textarea {
+  min-height: 75px;
+  resize: vertical;
+}
+
+.cm-form input:focus,
+.cm-form select:focus,
+.cm-form textarea:focus {
+  outline: 2px solid #7d9b72;
+  outline-offset: 1px;
+}
