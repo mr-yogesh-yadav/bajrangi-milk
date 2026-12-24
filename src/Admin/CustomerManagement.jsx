@@ -43,7 +43,6 @@ function CustomerManagement({ token, onAuthError }) {
   const loadCustomers = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
       const data = await api.request();
 
@@ -98,6 +97,33 @@ function CustomerManagement({ token, onAuthError }) {
   }, [success]);
 
   // ==============================
+  // MERGE CUSTOMER + BILLING SUMMARY
+  // ==============================
+
+  const mergeCustomerData = (data) => {
+    const details = data.customer || data;
+
+    return {
+      ...details,
+
+      totalLitres: data.totalLitres ?? 0,
+      totalBill: data.totalBill ?? 0,
+      paid: data.paid ?? 0,
+      due: data.due ?? 0,
+      advance: data.advance ?? 0,
+      balance: data.balance ?? 0,
+
+      entries: Array.isArray(data.entries)
+        ? data.entries
+        : [],
+
+      payments: Array.isArray(data.payments)
+        ? data.payments
+        : [],
+    };
+  };
+
+  // ==============================
   // OPEN CUSTOMER DETAILS
   // ==============================
 
@@ -108,12 +134,25 @@ function CustomerManagement({ token, onAuthError }) {
 
       const data = await api.request(`/${id}`);
 
-      setCustomer(data.customer || data);
+      // IMPORTANT FIX
+      setCustomer(mergeCustomerData(data));
     } catch (err) {
       setError(err.message || "Unable to load customer.");
     } finally {
       setBusy(false);
     }
+  };
+
+  // ==============================
+  // REFRESH CUSTOMER AFTER SAVE
+  // ==============================
+
+  const refreshCustomer = async (id) => {
+    const data = await api.request(`/${id}`);
+
+    setCustomer(mergeCustomerData(data));
+
+    await loadCustomers();
   };
 
   // ==============================
@@ -125,6 +164,7 @@ function CustomerManagement({ token, onAuthError }) {
 
     setModal("");
     setSelectedItem(null);
+    setError("");
   };
 
   // ==============================
@@ -151,6 +191,7 @@ function CustomerManagement({ token, onAuthError }) {
     try {
       setBusy(true);
       setError("");
+      setSuccess("");
 
       const isEdit = Boolean(selectedItem?._id);
 
@@ -160,13 +201,16 @@ function CustomerManagement({ token, onAuthError }) {
 
       const payload = {
         ...formData,
+
         cowPrice:
-          formData.cowPrice === ""
+          formData.cowPrice === "" ||
+          formData.cowPrice == null
             ? null
             : Number(formData.cowPrice),
 
         buffaloPrice:
-          formData.buffaloPrice === ""
+          formData.buffaloPrice === "" ||
+          formData.buffaloPrice == null
             ? null
             : Number(formData.buffaloPrice),
       };
@@ -185,10 +229,10 @@ function CustomerManagement({ token, onAuthError }) {
           : "Customer added successfully."
       );
 
-      await loadCustomers();
-
       if (customer?._id && isEdit) {
-        await openCustomer(customer._id);
+        await refreshCustomer(customer._id);
+      } else {
+        await loadCustomers();
       }
     } catch (err) {
       setError(err.message || "Unable to save customer.");
@@ -203,7 +247,7 @@ function CustomerManagement({ token, onAuthError }) {
 
   const deleteCustomer = async (item) => {
     const confirmed = window.confirm(
-      `Delete customer "${item.name}"?`
+      `Delete customer "${item.name}" and complete history?`
     );
 
     if (!confirmed) return;
@@ -211,6 +255,7 @@ function CustomerManagement({ token, onAuthError }) {
     try {
       setBusy(true);
       setError("");
+      setSuccess("");
 
       await api.request(`/${item._id}`, {
         method: "DELETE",
@@ -235,22 +280,39 @@ function CustomerManagement({ token, onAuthError }) {
   // ==============================
 
   const saveMilkEntry = async (formData) => {
-    if (!customer?._id) return;
+    if (!customer?._id || busy) return;
+
+    const customerId = customer._id;
 
     try {
       setBusy(true);
       setError("");
+      setSuccess("");
 
       const isEdit = Boolean(selectedItem?._id);
 
       const path = isEdit
-        ? `/${customer._id}/entries/${selectedItem._id}`
-        : `/${customer._id}/entries`;
+        ? `/${customerId}/entries/${selectedItem._id}`
+        : `/${customerId}/entries`;
 
-      await api.request(path, {
+      const data = await api.request(path, {
         method: isEdit ? "PUT" : "POST",
-        body: JSON.stringify(formData),
+
+        body: JSON.stringify({
+          date: formData.date,
+          milkType: formData.milkType,
+          quantity: Number(formData.quantity),
+          pricePerLitre: Number(formData.pricePerLitre),
+        }),
       });
+
+      // Update summary immediately from backend
+      if (data.summary) {
+        setCustomer((prev) => ({
+          ...prev,
+          ...data.summary,
+        }));
+      }
 
       setModal("");
       setSelectedItem(null);
@@ -261,8 +323,14 @@ function CustomerManagement({ token, onAuthError }) {
           : "Milk entry added successfully."
       );
 
-      await openCustomer(customer._id);
-      await loadCustomers();
+      // Refresh complete customer details
+      try {
+        await refreshCustomer(customerId);
+      } catch (err) {
+        setError(
+          "Entry saved, but refresh failed: " + err.message
+        );
+      }
     } catch (err) {
       setError(err.message || "Unable to save milk entry.");
     } finally {
@@ -275,7 +343,7 @@ function CustomerManagement({ token, onAuthError }) {
   // ==============================
 
   const deleteMilkEntry = async (entry) => {
-    if (!customer?._id) return;
+    if (!customer?._id || busy) return;
 
     const confirmed = window.confirm(
       "Are you sure you want to delete this milk entry?"
@@ -283,21 +351,30 @@ function CustomerManagement({ token, onAuthError }) {
 
     if (!confirmed) return;
 
+    const customerId = customer._id;
+
     try {
       setBusy(true);
       setError("");
+      setSuccess("");
 
-      await api.request(
-        `/${customer._id}/entries/${entry._id}`,
+      const data = await api.request(
+        `/${customerId}/entries/${entry._id}`,
         {
           method: "DELETE",
         }
       );
 
+      if (data.summary) {
+        setCustomer((prev) => ({
+          ...prev,
+          ...data.summary,
+        }));
+      }
+
       setSuccess("Milk entry deleted successfully.");
 
-      await openCustomer(customer._id);
-      await loadCustomers();
+      await refreshCustomer(customerId);
     } catch (err) {
       setError(err.message || "Unable to delete milk entry.");
     } finally {
@@ -310,22 +387,38 @@ function CustomerManagement({ token, onAuthError }) {
   // ==============================
 
   const savePayment = async (formData) => {
-    if (!customer?._id) return;
+    if (!customer?._id || busy) return;
+
+    const customerId = customer._id;
 
     try {
       setBusy(true);
       setError("");
+      setSuccess("");
 
       const isEdit = Boolean(selectedItem?._id);
 
       const path = isEdit
-        ? `/${customer._id}/payments/${selectedItem._id}`
-        : `/${customer._id}/payments`;
+        ? `/${customerId}/payments/${selectedItem._id}`
+        : `/${customerId}/payments`;
 
-      await api.request(path, {
+      const data = await api.request(path, {
         method: isEdit ? "PUT" : "POST",
-        body: JSON.stringify(formData),
+
+        body: JSON.stringify({
+          amount: Number(formData.amount),
+          date: formData.date,
+          note: formData.note || "",
+        }),
       });
+
+      // Update payment summary immediately
+      if (data.summary) {
+        setCustomer((prev) => ({
+          ...prev,
+          ...data.summary,
+        }));
+      }
 
       setModal("");
       setSelectedItem(null);
@@ -336,8 +429,14 @@ function CustomerManagement({ token, onAuthError }) {
           : "Payment added successfully."
       );
 
-      await openCustomer(customer._id);
-      await loadCustomers();
+      // Refresh complete customer details
+      try {
+        await refreshCustomer(customerId);
+      } catch (err) {
+        setError(
+          "Payment saved, but refresh failed: " + err.message
+        );
+      }
     } catch (err) {
       setError(err.message || "Unable to save payment.");
     } finally {
@@ -350,7 +449,7 @@ function CustomerManagement({ token, onAuthError }) {
   // ==============================
 
   const deletePayment = async (payment) => {
-    if (!customer?._id) return;
+    if (!customer?._id || busy) return;
 
     const confirmed = window.confirm(
       "Are you sure you want to delete this payment?"
@@ -358,21 +457,30 @@ function CustomerManagement({ token, onAuthError }) {
 
     if (!confirmed) return;
 
+    const customerId = customer._id;
+
     try {
       setBusy(true);
       setError("");
+      setSuccess("");
 
-      await api.request(
-        `/${customer._id}/payments/${payment._id}`,
+      const data = await api.request(
+        `/${customerId}/payments/${payment._id}`,
         {
           method: "DELETE",
         }
       );
 
+      if (data.summary) {
+        setCustomer((prev) => ({
+          ...prev,
+          ...data.summary,
+        }));
+      }
+
       setSuccess("Payment deleted successfully.");
 
-      await openCustomer(customer._id);
-      await loadCustomers();
+      await refreshCustomer(customerId);
     } catch (err) {
       setError(err.message || "Unable to delete payment.");
     } finally {
@@ -401,6 +509,7 @@ function CustomerManagement({ token, onAuthError }) {
       {error && (
         <div className="cm-error" role="alert">
           <FaExclamationTriangle />
+
           <span>{error}</span>
 
           <button
@@ -440,16 +549,13 @@ function CustomerManagement({ token, onAuthError }) {
         /* CUSTOMER DETAILS */
 
         <CustomerDetails
-          customer={{
-            ...customer,
-            entries: customer.entries || [],
-            payments: customer.payments || [],
-          }}
+          customer={customer}
           busy={busy}
 
           onBack={() => {
             setCustomer(null);
             setError("");
+            setSuccess("");
             loadCustomers();
           }}
 
