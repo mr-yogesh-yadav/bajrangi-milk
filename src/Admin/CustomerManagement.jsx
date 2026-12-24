@@ -11,8 +11,7 @@ import {
   FaCoins,
 } from "react-icons/fa";
 
-import "./CustomerDashboard.css";
-
+import "./CustomerManagement.css";
 const API_URL =
   "https://bajrangi-milk-backend.onrender.com/api/customer";
 
