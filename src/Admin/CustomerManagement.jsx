@@ -1,19 +1,20 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
+  FaUsers,
+  FaSearch,
+  FaPhone,
+  FaMapMarkerAlt,
   FaTint,
-  FaFileInvoice,
-  FaWallet,
   FaMoneyBillWave,
-  FaSignOutAlt,
-  FaUser,
+  FaWallet,
   FaCoins,
 } from "react-icons/fa";
 
 import "./CustomerManagement.css";
+
 const API_URL =
-  "https://bajrangi-milk-backend.onrender.com/api/customer";
+  "https://bajrangi-milk-backend.onrender.com/api/admin/customers";
 
 const money = (value) =>
   Number(value || 0).toLocaleString("en-IN", {
@@ -22,41 +23,21 @@ const money = (value) =>
     maximumFractionDigits: 2,
   });
 
-const formatDate = (value) =>
-  value ? new Date(value).toLocaleDateString("en-IN") : "—";
-
-function CustomerDashboard() {
-  const navigate = useNavigate();
-
-  const [data, setData] = useState(null);
+function CustomerManagement({ token, onAuthError }) {
+  const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [retryCount, setRetryCount] = useState(0);
-
-  const logout = () => {
-    sessionStorage.removeItem("customerToken");
-    navigate("/customer-login", { replace: true });
-  };
-
-  const retry = () => {
-    setError("");
-    setLoading(true);
-    setRetryCount((count) => count + 1);
-  };
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
-    const token = sessionStorage.getItem("customerToken");
-
-    if (!token) {
-      navigate("/customer-login", { replace: true });
-      return;
-    }
-
     const controller = new AbortController();
 
-    const loadDashboard = async () => {
+    const fetchCustomers = async () => {
       try {
-        const response = await fetch(`${API_URL}/dashboard`, {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(API_URL, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -64,26 +45,28 @@ function CustomerDashboard() {
         });
 
         if (response.status === 401 || response.status === 403) {
-          sessionStorage.removeItem("customerToken");
-          navigate("/customer-login", { replace: true });
+          onAuthError();
           return;
         }
 
         const result = await response.json();
 
-        if (!response.ok || !result.success) {
+        if (!response.ok) {
           throw new Error(
-            result.message || "Dashboard load failed."
+            result.message || "Unable to load customers."
           );
         }
 
         if (!controller.signal.aborted) {
-          setData(result);
-          setError("");
+          setCustomers(
+            Array.isArray(result.customers)
+              ? result.customers
+              : []
+          );
         }
       } catch (err) {
         if (err.name !== "AbortError") {
-          setError("Dashboard load nahi hua. Please try again.");
+          setError(err.message || "Unable to load customers.");
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -92,171 +75,122 @@ function CustomerDashboard() {
       }
     };
 
-    loadDashboard();
+    if (token) {
+      fetchCustomers();
+    }
 
     return () => controller.abort();
-  }, [navigate, retryCount]);
+  }, [token, onAuthError]);
+
+  const filteredCustomers = customers.filter((customer) => {
+    const query = search.toLowerCase().trim();
+
+    return [
+      customer.name,
+      customer.phone,
+      customer.address,
+    ].some((value) =>
+      String(value || "").toLowerCase().includes(query)
+    );
+  });
 
   if (loading) {
-    return (
-      <main className="cd-page">
-        <div className="cd-container">
-          <p>Loading dashboard...</p>
-        </div>
-      </main>
-    );
+    return <div className="cm-loading">Loading customers...</div>;
   }
 
   if (error) {
-    return (
-      <main className="cd-page">
-        <div className="cd-container">
-          <p role="alert">{error}</p>
-
-          <button className="cd-logout" onClick={retry}>
-            Retry
-          </button>
-
-          <button className="cd-logout" onClick={logout}>
-            Back to Login
-          </button>
-        </div>
-      </main>
-    );
+    return <div className="cm-error">{error}</div>;
   }
 
-  if (!data) return null;
-
-  const stats = [
-    {
-      label: "Total Milk",
-      value: `${data.totalLitres || 0} L`,
-      icon: <FaTint />,
-    },
-    {
-      label: "Total Bill",
-      value: money(data.totalBill),
-      icon: <FaFileInvoice />,
-    },
-    {
-      label: "Total Paid",
-      value: money(data.paid),
-      icon: <FaMoneyBillWave />,
-    },
-    {
-      label: "Advance Balance",
-      value: money(data.advance),
-      icon: <FaCoins />,
-    },
-    {
-      label: "Pending Balance",
-      value: money(data.due),
-      icon: <FaWallet />,
-    },
-  ];
-
   return (
-    <main className="cd-page">
-      <div className="cd-container">
-        <header className="cd-header">
-          <div>
-            <span className="cd-label">BAJRANGI MILK</span>
-            <h1>Customer Dashboard</h1>
-          </div>
+    <section className="cm-container">
+      <div className="cm-heading">
+        <div>
+          <span className="cm-eyebrow">CUSTOMER MANAGEMENT</span>
+          <h2>All Customers</h2>
+          <p>Manage your registered milk customers.</p>
+        </div>
 
-          <button className="cd-logout" onClick={logout}>
-            <FaSignOutAlt /> Logout
-          </button>
-        </header>
+        <div className="cm-total">
+          <FaUsers />
+          <span>{customers.length} Customers</span>
+        </div>
+      </div>
 
-        <section className="cd-profile">
-          <div className="cd-profile-icon">
-            <FaUser />
-          </div>
+      <div className="cm-search">
+        <FaSearch />
+        <input
+          type="search"
+          placeholder="Search by name, phone or address..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
 
-          <div>
-            <h2>{data.customer?.name}</h2>
-            <p>{data.customer?.phone}</p>
-            <p>{data.customer?.address}</p>
-          </div>
-        </section>
+      {filteredCustomers.length === 0 ? (
+        <div className="cm-empty">
+          <FaUsers />
+          <h3>No customers found</h3>
+          <p>Try another search.</p>
+        </div>
+      ) : (
+        <div className="cm-grid">
+          {filteredCustomers.map((customer) => (
+            <article className="cm-card" key={customer._id}>
+              <div className="cm-card-header">
+                <div className="cm-avatar">
+                  <FaUsers />
+                </div>
 
-        <section className="cd-stats">
-          {stats.map((stat) => (
-            <article className="cd-stat" key={stat.label}>
-              <div className="cd-stat-icon">{stat.icon}</div>
-              <p>{stat.label}</p>
-              <h3>{stat.value}</h3>
+                <div>
+                  <h3>{customer.name}</h3>
+                  <span>Customer</span>
+                </div>
+              </div>
+
+              <div className="cm-details">
+                <p>
+                  <FaPhone />
+                  {customer.phone || "—"}
+                </p>
+
+                <p>
+                  <FaMapMarkerAlt />
+                  {customer.address || "Address not available"}
+                </p>
+              </div>
+
+              <div className="cm-stats">
+                <div>
+                  <FaTint />
+                  <span>Total Milk</span>
+                  <strong>{customer.totalLitres || 0} L</strong>
+                </div>
+
+                <div>
+                  <FaMoneyBillWave />
+                  <span>Total Bill</span>
+                  <strong>{money(customer.totalBill)}</strong>
+                </div>
+
+                <div>
+                  <FaWallet />
+                  <span>Pending</span>
+                  <strong>{money(customer.due)}</strong>
+                </div>
+
+                <div>
+                  <FaCoins />
+                  <span>Advance</span>
+                  <strong>{money(customer.advance)}</strong>
+                </div>
+              </div>
             </article>
           ))}
-        </section>
-
-        <section className="cd-panel">
-          <h2>Milk History</h2>
-
-          {data.entries?.length > 0 ? (
-            <div className="cd-table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Milk Type</th>
-                    <th>Quantity</th>
-                    <th>Rate / L</th>
-                    <th>Amount</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {data.entries.map((entry) => (
-                    <tr key={entry._id}>
-                      <td>{formatDate(entry.date)}</td>
-                      <td>{entry.milkType}</td>
-                      <td>{entry.quantity} L</td>
-                      <td>{money(entry.pricePerLitre)}</td>
-                      <td>{money(entry.totalAmount)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p>No milk entries yet.</p>
-          )}
-        </section>
-
-        <section className="cd-panel">
-          <h2>Payment History</h2>
-
-          {data.payments?.length > 0 ? (
-            <div className="cd-table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Amount</th>
-                    <th>Note</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {data.payments.map((payment) => (
-                    <tr key={payment._id}>
-                      <td>{formatDate(payment.date)}</td>
-                      <td>{money(payment.amount)}</td>
-                      <td>{payment.note || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p>No payments yet.</p>
-          )}
-        </section>
-      </div>
-    </main>
+        </div>
+      )}
+    </section>
   );
 }
 
-export default CustomerDashboard;
+export default CustomerManagement;
