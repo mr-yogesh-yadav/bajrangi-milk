@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -7,6 +8,7 @@ import {
   FaMoneyBillWave,
   FaSignOutAlt,
   FaUser,
+  FaCoins,
 } from "react-icons/fa";
 
 import "./CustomerDashboard.css";
@@ -22,9 +24,7 @@ const money = (value) =>
   });
 
 const formatDate = (value) =>
-  value
-    ? new Date(value).toLocaleDateString("en-IN")
-    : "—";
+  value ? new Date(value).toLocaleDateString("en-IN") : "—";
 
 function CustomerDashboard() {
   const navigate = useNavigate();
@@ -149,6 +149,11 @@ function CustomerDashboard() {
       value: money(data.due),
       icon: <FaWallet />,
     },
+    {
+      label: "Advance Balance",
+      value: money(data.advance),
+      icon: <FaCoins />,
+    },
   ];
 
   return (
@@ -186,12 +191,6 @@ function CustomerDashboard() {
             </article>
           ))}
         </section>
-
-        {Number(data.advance) > 0 && (
-          <p className="cd-advance">
-            Advance balance: {money(data.advance)}
-          </p>
-        )}
 
         <section className="cd-panel">
           <h2>Milk History</h2>

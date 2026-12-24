@@ -1,323 +1,263 @@
 
-import { useEffect, useState, useMemo, useCallback } from "react";
-import "./CustomerManagement.css";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  FaTint,
+  FaFileInvoice,
+  FaWallet,
+  FaMoneyBillWave,
+  FaSignOutAlt,
+  FaUser,
+  FaCoins,
+} from "react-icons/fa";
 
-import { createCustomerApi } from "./customer-management/customerApi";
-import CustomerList from "./customer-management/CustomerList";
-import CustomerDetails from "./customer-management/CustomerDetails";
-import CustomerForm from "./customer-management/CustomerForm";
-import MilkEntryForm from "./customer-management/MilkEntryForm";
-import PaymentForm from "./customer-management/PaymentForm";
+import "./CustomerDashboard.css";
 
-function CustomerManagement({ token, onAuthError }) {
-  const [customers, setCustomers] = useState([]);
-  const [selected, setSelected] = useState(null);
-  const [search, setSearch] = useState("");
+const API_URL =
+  "https://bajrangi-milk-backend.onrender.com/api/customer";
+
+const money = (value) =>
+  Number(value || 0).toLocaleString("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  });
+
+const formatDate = (value) =>
+  value ? new Date(value).toLocaleDateString("en-IN") : "—";
+
+function CustomerDashboard() {
+  const navigate = useNavigate();
+
+  const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [modal, setModal] = useState("");
-  const [editing, setEditing] = useState(null);
-  const [prices, setPrices] = useState({});
+  const [retryCount, setRetryCount] = useState(0);
 
-  // API instance only changes when authentication dependencies change.
-  const api = useMemo(
-    () => createCustomerApi(token, onAuthError),
-    [token, onAuthError]
-  );
-
-  const clearNotice = () => {
-    setError("");
-    setMessage("");
+  const logout = () => {
+    sessionStorage.removeItem("customerToken");
+    navigate("/customer-login", { replace: true });
   };
 
-  const loadCustomers = useCallback(async () => {
+  const retry = () => {
+    setError("");
     setLoading(true);
+    setRetryCount((count) => count + 1);
+  };
 
-    try {
-      const data = await api.request();
-      setCustomers(data.customers || []);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [api]);
-
-  // Load customers and milk prices when API authentication changes.
   useEffect(() => {
-  if (!token) return;
+    const token = sessionStorage.getItem("customerToken");
 
-  let active = true;
-
-  api.request()
-    .then((data) => {
-      if (active) {
-        setCustomers(data.customers || []);
-      }
-    })
-    .catch((err) => {
-      if (active) {
-        setError(err.message);
-      }
-    })
-    .finally(() => {
-      if (active) {
-        setLoading(false);
-      }
-    });
-
-  api.getPrices()
-    .then((data) => {
-      if (active) {
-        setPrices(data);
-      }
-    })
-    .catch(() => {
-      // Manual rate enter kar sakte hain.
-    });
-
-  return () => {
-    active = false;
-  };
-}, [token, api]);
-
-  const loadCustomer = async (id) => {
-    const data = await api.request(`/${id}`);
-
-    setSelected({
-      ...data.customer,
-      entries: data.entries || [],
-      payments: data.payments || [],
-      totalLitres: data.totalLitres || 0,
-      totalBill: data.totalBill || 0,
-      paid: data.paid || 0,
-      due: data.due || 0,
-      advance: data.advance || 0,
-    });
-  };
-
-  const openCustomer = async (id) => {
-    clearNotice();
-    setBusy(true);
-
-    try {
-      await loadCustomer(id);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
+    if (!token) {
+      navigate("/customer-login", { replace: true });
+      return;
     }
-  };
 
-  const openModal = (type, item = null) => {
-    clearNotice();
-    setEditing(item);
-    setModal(type);
-  };
+    const controller = new AbortController();
 
-  const closeModal = () => {
-    if (busy) return;
+    const loadDashboard = async () => {
+      try {
+        const response = await fetch(`${API_URL}/dashboard`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          signal: controller.signal,
+        });
 
-    setModal("");
-    setEditing(null);
-    setError("");
-  };
+        if (response.status === 401 || response.status === 403) {
+          sessionStorage.removeItem("customerToken");
+          navigate("/customer-login", { replace: true });
+          return;
+        }
 
-  const saveCustomer = async (form) => {
-    clearNotice();
-    setBusy(true);
+        const result = await response.json();
 
-    try {
-      await api.request(editing ? `/${editing._id}` : "", {
-        method: editing ? "PUT" : "POST",
-        body: JSON.stringify(form),
-      });
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Dashboard load failed."
+          );
+        }
 
-      setModal("");
-
-      if (selected) {
-        await loadCustomer(selected._id);
+        if (!controller.signal.aborted) {
+          setData(result);
+          setError("");
+        }
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError("Dashboard load nahi hua. Please try again.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
+    };
 
-      await loadCustomers();
+    loadDashboard();
 
-      setMessage(
-        editing
-          ? "Customer updated successfully!"
-          : "Customer added successfully!"
-      );
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
+    return () => controller.abort();
+  }, [navigate, retryCount]);
 
-  const deleteCustomer = async (customer) => {
-    const confirmed = window.confirm(
-      `Delete ${customer.name}?\n\nAll milk entries and payment history will also be permanently deleted.`
+  if (loading) {
+    return (
+      <main className="cd-page">
+        <div className="cd-container">
+          <p>Loading dashboard...</p>
+        </div>
+      </main>
     );
+  }
 
-    if (!confirmed) return;
+  if (error) {
+    return (
+      <main className="cd-page">
+        <div className="cd-container">
+          <p role="alert">{error}</p>
 
-    clearNotice();
-    setBusy(true);
+          <button className="cd-logout" onClick={retry}>
+            Retry
+          </button>
 
-    try {
-      await api.request(`/${customer._id}`, {
-        method: "DELETE",
-      });
+          <button className="cd-logout" onClick={logout}>
+            Back to Login
+          </button>
+        </div>
+      </main>
+    );
+  }
 
-      setSelected(null);
-      await loadCustomers();
+  if (!data) return null;
 
-      setMessage("Customer and complete history deleted!");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const saveHistory = async (type, form) => {
-    clearNotice();
-    setBusy(true);
-
-    try {
-      const path =
-        `/${selected._id}/${type}` +
-        (editing ? `/${editing._id}` : "");
-
-      await api.request(path, {
-        method: editing ? "PUT" : "POST",
-        body: JSON.stringify(form),
-      });
-
-      setModal("");
-
-      await loadCustomer(selected._id);
-
-      setMessage(
-        `${type === "entries" ? "Milk entry" : "Payment"} ${
-          editing ? "updated" : "saved"
-        } successfully!`
-      );
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const deleteHistory = async (type, item) => {
-    const label = type === "entries" ? "milk entry" : "payment";
-
-    if (!window.confirm(`Delete this ${label}?`)) return;
-
-    clearNotice();
-    setBusy(true);
-
-    try {
-      await api.request(`/${selected._id}/${type}/${item._id}`, {
-        method: "DELETE",
-      });
-
-      await loadCustomer(selected._id);
-
-      setMessage(`${label} deleted successfully!`);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const backToList = () => {
-    setSelected(null);
-    clearNotice();
-    loadCustomers();
-  };
-
-  const getRate = (type) =>
-    type === "Cow"
-      ? selected?.cowPrice ?? prices.cowPrice ?? ""
-      : selected?.buffaloPrice ?? prices.buffaloPrice ?? "";
+  const stats = [
+    {
+      label: "Total Milk",
+      value: `${data.totalLitres || 0} L`,
+      icon: <FaTint />,
+    },
+    {
+      label: "Total Bill",
+      value: money(data.totalBill),
+      icon: <FaFileInvoice />,
+    },
+    {
+      label: "Total Paid",
+      value: money(data.paid),
+      icon: <FaMoneyBillWave />,
+    },
+    {
+      label: "Advance Balance",
+      value: money(data.advance),
+      icon: <FaCoins />,
+    },
+    {
+      label: "Pending Balance",
+      value: money(data.due),
+      icon: <FaWallet />,
+    },
+  ];
 
   return (
-    <section className="cm-section">
-      {error && <div className="cm-error">{error}</div>}
-      {message && <div className="cm-success">{message}</div>}
-
-      {!selected ? (
-        <CustomerList
-          customers={customers}
-          search={search}
-          setSearch={setSearch}
-          loading={loading}
-          busy={busy}
-          onAdd={() => openModal("customer")}
-          onOpen={openCustomer}
-          onEdit={(customer) => openModal("customer", customer)}
-          onDelete={deleteCustomer}
-        />
-      ) : (
-        <CustomerDetails
-          customer={selected}
-          busy={busy}
-          onBack={backToList}
-          onEdit={() => openModal("customer", selected)}
-          onDelete={() => deleteCustomer(selected)}
-          onAddEntry={() => openModal("entry")}
-          onEditEntry={(entry) => openModal("entry", entry)}
-          onDeleteEntry={(entry) => deleteHistory("entries", entry)}
-          onAddPayment={() => openModal("payment")}
-          onEditPayment={(payment) => openModal("payment", payment)}
-          onDeletePayment={(payment) => deleteHistory("payments", payment)}
-        />
-      )}
-
-      {modal && (
-        <div className="cm-modal-overlay" onClick={closeModal}>
-          <div
-            className="cm-modal"
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {modal === "customer" && (
-              <CustomerForm
-                item={editing}
-                busy={busy}
-                onClose={closeModal}
-                onSave={saveCustomer}
-              />
-            )}
-
-            {modal === "entry" && (
-              <MilkEntryForm
-                item={editing}
-                busy={busy}
-                getRate={getRate}
-                onClose={closeModal}
-                onSave={(form) => saveHistory("entries", form)}
-              />
-            )}
-
-            {modal === "payment" && (
-              <PaymentForm
-                item={editing}
-                busy={busy}
-                onClose={closeModal}
-                onSave={(form) => saveHistory("payments", form)}
-              />
-            )}
+    <main className="cd-page">
+      <div className="cd-container">
+        <header className="cd-header">
+          <div>
+            <span className="cd-label">BAJRANGI MILK</span>
+            <h1>Customer Dashboard</h1>
           </div>
-        </div>
-      )}
-    </section>
+
+          <button className="cd-logout" onClick={logout}>
+            <FaSignOutAlt /> Logout
+          </button>
+        </header>
+
+        <section className="cd-profile">
+          <div className="cd-profile-icon">
+            <FaUser />
+          </div>
+
+          <div>
+            <h2>{data.customer?.name}</h2>
+            <p>{data.customer?.phone}</p>
+            <p>{data.customer?.address}</p>
+          </div>
+        </section>
+
+        <section className="cd-stats">
+          {stats.map((stat) => (
+            <article className="cd-stat" key={stat.label}>
+              <div className="cd-stat-icon">{stat.icon}</div>
+              <p>{stat.label}</p>
+              <h3>{stat.value}</h3>
+            </article>
+          ))}
+        </section>
+
+        <section className="cd-panel">
+          <h2>Milk History</h2>
+
+          {data.entries?.length > 0 ? (
+            <div className="cd-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Milk Type</th>
+                    <th>Quantity</th>
+                    <th>Rate / L</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {data.entries.map((entry) => (
+                    <tr key={entry._id}>
+                      <td>{formatDate(entry.date)}</td>
+                      <td>{entry.milkType}</td>
+                      <td>{entry.quantity} L</td>
+                      <td>{money(entry.pricePerLitre)}</td>
+                      <td>{money(entry.totalAmount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p>No milk entries yet.</p>
+          )}
+        </section>
+
+        <section className="cd-panel">
+          <h2>Payment History</h2>
+
+          {data.payments?.length > 0 ? (
+            <div className="cd-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {data.payments.map((payment) => (
+                    <tr key={payment._id}>
+                      <td>{formatDate(payment.date)}</td>
+                      <td>{money(payment.amount)}</td>
+                      <td>{payment.note || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p>No payments yet.</p>
+          )}
+        </section>
+      </div>
+    </main>
   );
 }
 
-export default CustomerManagement;
+export default CustomerDashboard;
