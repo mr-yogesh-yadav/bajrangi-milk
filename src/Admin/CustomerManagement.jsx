@@ -2,13 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { FaTimes, FaExclamationTriangle } from "react-icons/fa";
 
-import CustomerList from "./customers/CustomerList";
-import CustomerDetails from "./customers/CustomerDetails";
-import CustomerForm from "./customers/CustomerForm";
-import MilkEntryForm from "./customers/MilkEntryForm";
-import PaymentForm from "./customers/PaymentForm";
+import CustomerList from "./customer-management/CustomerList";
+import CustomerDetails from "./customer-management/CustomerDetails";
+import CustomerForm from "./customer-management/CustomerForm";
+import MilkEntryForm from "./customer-management/MilkEntryForm";
+import PaymentForm from "./customer-management/PaymentForm";
 
-import { createCustomerApi } from "./customers/customerApi";
+import { createCustomerApi } from "./customer-management/customerApi";
 
 import "./CustomerManagement.css";
 
