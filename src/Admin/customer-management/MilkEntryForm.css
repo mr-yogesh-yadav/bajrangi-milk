@@ -1,243 +1,202 @@
-/* ================================
-   MILK ENTRY FORM (MATCHING THEME)
+/* ==============================
+   BAJRANGI MILK - MILK ENTRY FORM
 ================================ */
+
 .cm-modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid rgba(189, 218, 159, 0.22);
+  gap: 15px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #dce5d5;
 }
 
 .cm-modal-header h2 {
   margin: 0;
-  text-align: left;
   font-family: "Playfair Display", serif;
   font-size: 26px;
   font-weight: 700;
-  line-height: 1.2;
-  color: #ffffff;
+  color: #254b35;
 }
+
+/* Close Button */
 
 .cm-close {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(189, 218, 159, 0.26);
-  background: rgba(189, 218, 159, 0.12);
-  color: #BDDA9F;
-  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  border: 1px solid #dce5d5;
+  border-radius: 50%;
+  background: #f1f4e9;
+  color: #254b35;
+  font-size: 18px;
   cursor: pointer;
-  transition:
-    background 0.25s ease,
-    border-color 0.25s ease,
-    color 0.25s ease,
-    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.3s ease;
 }
 
-.cm-close:hover:not(:disabled) {
-  background: #E9145E;
-  border-color: #E9145E;
-  color: #ffffff;
+.cm-close:hover {
+  background: #e3eadb;
   transform: rotate(90deg);
 }
 
-.cm-close:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+/* Form */
 
-/* ================================
-   FORM & INPUTS
-================================ */
 .cm-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  text-align: left;
+  gap: 18px;
+  width: 100%;
+  font-family: "DM Sans", sans-serif;
 }
 
 .cm-form label {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
   gap: 8px;
-  color: #ffffff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.2px;
-  transition: color 0.25s ease;
+  color: #354c3b;
 }
 
-.cm-form label:focus-within {
-  color: #BDDA9F;
-}
+/* Input Fields */
 
 .cm-form input,
-.cm-form select {
+.cm-form select,
+.cm-form textarea {
   width: 100%;
   box-sizing: border-box;
   padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(189, 218, 159, 0.22);
-  background: #121411;
-  color: #ffffff;
+  border: 1px solid #d4ddcc;
+  border-radius: 12px;
+  background: #fffdf7;
+  color: #243b2b;
   font-family: inherit;
-  font-size: 14px;
-  text-align: left;
+  font-size: 15px;
   outline: none;
-  transition:
-    border-color 0.25s ease,
-    background 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.cm-form input::placeholder {
-  color: rgba(184, 189, 179, 0.55);
-}
-
-.cm-form input:hover,
-.cm-form select:hover {
-  border-color: rgba(189, 218, 159, 0.45);
+  transition: all 0.3s ease;
 }
 
 .cm-form input:focus,
-.cm-form select:focus {
-  border-color: #BDDA9F;
-  background: #181c16;
-  box-shadow: 0 0 0 4px rgba(189, 218, 159, 0.14);
+.cm-form select:focus,
+.cm-form textarea:focus {
+  border-color: #42754d;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(66, 117, 77, 0.12);
 }
 
-.cm-form input[type="date"] {
-  color-scheme: dark;
+.cm-form input::placeholder,
+.cm-form textarea::placeholder {
+  color: #8b9685;
 }
 
 .cm-form select {
   cursor: pointer;
 }
 
-.cm-form select option {
-  background: #141414;
-  color: #ffffff;
-}
+/* Entry Total Preview */
 
-/* ================================
-   BILL PREVIEW CARD
-================================ */
 .cm-bill-preview {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 4px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: rgba(189, 218, 159, 0.1);
-  border: 1px solid rgba(189, 218, 159, 0.3);
-  transition:
-    border-color 0.25s ease,
-    background 0.25s ease,
-    transform 0.25s ease;
-}
-
-.cm-bill-preview:hover {
-  background: rgba(189, 218, 159, 0.14);
-  border-color: rgba(189, 218, 159, 0.5);
-  transform: translateY(-2px);
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #cbdcc2;
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    #f1f5e8,
+    #dce9d3
+  );
 }
 
 .cm-bill-preview span {
-  color: #b8bdb3;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.4px;
-  text-align: left;
+  color: #36583b;
 }
 
 .cm-bill-preview strong {
-  font-family: "Playfair Display", serif;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
-  color: #BDDA9F;
-  text-align: right;
-  line-height: 1.1;
+  color: #1f4d2e;
 }
 
-/* ================================
-   SUBMIT BUTTON
-================================ */
+/* Save Button */
+
 .cm-primary {
-  width: 100%;
-  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   padding: 15px 22px;
   border: none;
-  border-radius: 999px;
-  background: #E9145E;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 14px;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    #386641,
+    #234d32
+  );
+  color: #fffdf5;
+  font-family: "DM Sans", sans-serif;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.3px;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(233, 20, 94, 0.35);
-  transition:
-    background 0.28s ease,
-    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.28s ease;
+  box-shadow: 0 5px 15px rgba(35, 77, 50, 0.2);
+  transition: all 0.3s ease;
 }
 
-.cm-primary:hover:not(:disabled) {
-  background: #ff2672;
+.cm-primary:hover {
+  background: linear-gradient(
+    135deg,
+    #2d5636,
+    #193d26
+  );
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(233, 20, 94, 0.48);
+  box-shadow: 0 8px 20px rgba(35, 77, 50, 0.25);
 }
 
-.cm-primary:active:not(:disabled) {
-  transform: translateY(0);
+.cm-primary:active {
+  transform: scale(0.98);
 }
 
-.cm-primary:disabled {
-  opacity: 0.55;
+.cm-primary:disabled,
+.cm-close:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
-  box-shadow: none;
+  transform: none;
 }
 
-/* ================================
-   RESPONSIVE & REDUCED MOTION
-================================ */
+/* Mobile Responsive */
+
 @media (max-width: 600px) {
   .cm-modal-header h2 {
-    font-size: 22px;
+    font-size: 21px;
+  }
+
+  .cm-form {
+    gap: 14px;
   }
 
   .cm-form input,
-  .cm-form select {
-    padding: 13px 14px;
+  .cm-form select,
+  .cm-form textarea {
+    padding: 12px;
+    font-size: 14px;
   }
 
   .cm-bill-preview {
-    padding: 14px 16px;
+    padding: 15px;
   }
 
   .cm-bill-preview strong {
     font-size: 21px;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .cm-close,
-  .cm-form label,
-  .cm-form input,
-  .cm-form select,
-  .cm-bill-preview,
   .cm-primary {
-    transition: none;
+    width: 100%;
   }
 }
