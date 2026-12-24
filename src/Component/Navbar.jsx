@@ -1,7 +1,15 @@
+
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import "./Navbar.css";
 
-import { FaWhatsapp, FaBars, FaXmark } from "react-icons/fa6";
+import {
+  FaWhatsapp,
+  FaBars,
+  FaXmark,
+  FaUser,
+} from "react-icons/fa6";
+
 import { GiMilkCarton } from "react-icons/gi";
 
 function Navbar() {
@@ -11,45 +19,48 @@ function Navbar() {
 
   const lastScrollY = useRef(0);
 
-useEffect(() => {
-  lastScrollY.current = window.scrollY;
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
 
-  const handleScroll = () => {
-    const currentScrollY = Math.max(0, window.scrollY);
+    const handleScroll = () => {
+      const currentScrollY = Math.max(0, window.scrollY);
 
-    setScrolled(currentScrollY > 24);
+      setScrolled(currentScrollY > 24);
 
-    // Page top = Show
-    if (currentScrollY <= 24) {
-      setNavHidden(false);
-    }
+      // Page top = Show
+      if (currentScrollY <= 24) {
+        setNavHidden(false);
+      }
 
-    // Scroll DOWN = Hide
-    else if (currentScrollY > lastScrollY.current) {
-      setNavHidden(true);
-      setMenuOpen(false);
-    }
+      // Scroll DOWN = Hide
+      else if (currentScrollY > lastScrollY.current) {
+        setNavHidden(true);
+        setMenuOpen(false);
+      }
 
-    // Scroll UP = Show
-    else if (currentScrollY < lastScrollY.current) {
-      setNavHidden(false);
-    }
+      // Scroll UP = Show
+      else if (currentScrollY < lastScrollY.current) {
+        setNavHidden(false);
+      }
 
-    lastScrollY.current = currentScrollY;
-  };
+      lastScrollY.current = currentScrollY;
+    };
 
-  window.addEventListener("scroll", handleScroll, {
-    passive: true,
-  });
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
 
-  return () => {
-    window.removeEventListener("scroll", handleScroll);
-  };
-}, []);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   const closeMenu = () => {
     setMenuOpen(false);
   };
+
+  const whatsappURL =
+    "https://wa.me/919571973691?text=Hello%20Bajrangi%20milk%2C%20I%20want%20to%20know%20about%20daily%20milk%20delivery.";
 
   return (
     <header
@@ -72,17 +83,41 @@ useEffect(() => {
           </div>
         </a>
 
-        {/* LINKS */}
+        {/* NAVIGATION LINKS */}
         <div className={`nav-links ${menuOpen ? "open" : ""}`}>
-          <a href="#home" onClick={closeMenu}>Home</a>
-          <a href="#milk" onClick={closeMenu}>Our Milk</a>
-          <a href="#story" onClick={closeMenu}>Our Story</a>
-          <a href="#delivery" onClick={closeMenu}>Delivery</a>
-          <a href="#order" onClick={closeMenu}>Order Now</a>
+          <a href="#home" onClick={closeMenu}>
+            Home
+          </a>
 
-          {/* Mobile-only WhatsApp CTA */}
+          <a href="#milk" onClick={closeMenu}>
+            Our Milk
+          </a>
+
+          <a href="#story" onClick={closeMenu}>
+            Our Story
+          </a>
+
+          <a href="#delivery" onClick={closeMenu}>
+            Delivery
+          </a>
+
+          <a href="#order" onClick={closeMenu}>
+            Order Now
+          </a>
+
+          {/* MOBILE CUSTOMER LOGIN */}
+          <Link
+            to="/customer-login"
+            className="mobile-customer-login"
+            onClick={closeMenu}
+          >
+            <FaUser />
+            Customer Login
+          </Link>
+
+          {/* MOBILE WHATSAPP BUTTON */}
           <a
-            href="https://wa.me/919571973691?text=Hello%20Bajrangi%20milk%2C%20I%20want%20to%20know%20about%20daily%20milk%20delivery."
+            href={whatsappURL}
             target="_blank"
             rel="noopener noreferrer"
             className="mobile-nav-order"
@@ -93,9 +128,18 @@ useEffect(() => {
           </a>
         </div>
 
+        {/* DESKTOP CUSTOMER LOGIN */}
+        <Link
+          to="/customer-login"
+          className="customer-login-btn"
+        >
+          <FaUser />
+          <span>Customer Login</span>
+        </Link>
+
         {/* DESKTOP WHATSAPP BUTTON */}
         <a
-          href="https://wa.me/919571973691?text=Hello%20Bajrangi%20milk%2C%20I%20want%20to%20know%20about%20daily%20milk%20delivery."
+          href={whatsappURL}
           target="_blank"
           rel="noopener noreferrer"
           className="nav-order"
@@ -105,12 +149,13 @@ useEffect(() => {
           <span>Order Milk</span>
         </a>
 
-        {/* MOBILE TOGGLE */}
+        {/* MOBILE MENU TOGGLE */}
         <button
           className={`menu-toggle ${menuOpen ? "active" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
+          type="button"
         >
           {menuOpen ? <FaXmark /> : <FaBars />}
         </button>

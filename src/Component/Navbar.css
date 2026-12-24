@@ -1,3 +1,4 @@
+
 /* ================================
    THEME VARIABLES
 ================================ */
@@ -36,14 +37,14 @@
   top: 2px;
 }
 
-/* HIDE ON SCROLL UP */
+/* HIDE ON SCROLL DOWN */
 .navbar-wrapper.nav-hidden {
   transform: translateY(calc(-100% - 30px));
   opacity: 0;
   pointer-events: none;
 }
 
-/* SHOW ON SCROLL DOWN */
+/* SHOW ON SCROLL UP */
 .navbar-wrapper.nav-visible {
   transform: translateY(0);
   opacity: 1;
@@ -81,7 +82,6 @@
 }
 
 .navbar-wrapper.is-scrolled .navbar {
-  /* height: 68px; */
   background: var(--bg-dark-elevated);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -201,8 +201,52 @@
   transform: translateY(-1px);
 }
 
-.mobile-nav-order {
+/* Hide mobile-only links on desktop */
+.mobile-nav-order,
+.mobile-customer-login {
   display: none;
+}
+
+/* ================================
+   CUSTOMER LOGIN BUTTON
+================================ */
+.customer-login-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  flex-shrink: 0;
+  white-space: nowrap;
+
+  padding: 12px 19px;
+
+  background: var(--sage-soft);
+  color: var(--sage);
+
+  border: 1px solid var(--border-dark);
+  border-radius: 999px;
+
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.customer-login-btn:hover {
+  background: var(--sage);
+  color: var(--bg-dark);
+  border-color: var(--sage);
+  transform: translateY(-2px);
+}
+
+.customer-login-btn svg {
+  font-size: 15px;
 }
 
 /* ================================
@@ -312,6 +356,7 @@
 @media (max-width: 1050px) {
   .navbar {
     padding: 0 12px 0 18px;
+    gap: 10px;
   }
 
   .nav-links {
@@ -327,6 +372,11 @@
   .nav-order {
     padding: 11px 18px;
     font-size: 13px;
+  }
+
+  .customer-login-btn {
+    padding: 10px 13px;
+    font-size: 12px;
   }
 }
 
@@ -365,7 +415,8 @@
     letter-spacing: 1.8px;
   }
 
-  .nav-order {
+  .nav-order,
+  .customer-login-btn {
     display: none;
   }
 
@@ -422,17 +473,47 @@
     transform: translateX(4px);
   }
 
+  /* Mobile Customer Login */
+  .mobile-customer-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    margin-top: 6px;
+    padding: 13px 18px !important;
+
+    background: var(--sage-soft);
+    color: var(--sage) !important;
+
+    border: 1px solid var(--border-dark);
+    border-radius: 999px !important;
+
+    font-weight: 600 !important;
+  }
+
+  .mobile-customer-login:hover {
+    background: var(--sage) !important;
+    color: var(--bg-dark) !important;
+    transform: none !important;
+  }
+
+  /* Mobile WhatsApp CTA */
   .mobile-nav-order {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
+
     margin-top: 6px;
     padding: 14px 18px !important;
+
     background: var(--pink) !important;
     color: var(--white) !important;
+
     font-weight: 600 !important;
     border-radius: 999px !important;
+
     box-shadow: 0 8px 20px rgba(233, 20, 94, 0.35);
   }
 
@@ -453,6 +534,7 @@
   .nav-links a,
   .nav-order,
   .nav-order::before,
+  .customer-login-btn,
   .menu-toggle,
   .nav-links {
     animation: none;
