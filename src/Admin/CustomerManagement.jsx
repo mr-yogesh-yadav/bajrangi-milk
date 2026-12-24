@@ -1,194 +1,546 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { useEffect, useState } from "react";
-import {
-  FaUsers,
-  FaSearch,
-  FaPhone,
-  FaMapMarkerAlt,
-  FaTint,
-  FaMoneyBillWave,
-  FaWallet,
-  FaCoins,
-} from "react-icons/fa";
+import { FaTimes, FaExclamationTriangle } from "react-icons/fa";
+
+import CustomerList from "./customers/CustomerList";
+import CustomerDetails from "./customers/CustomerDetails";
+import CustomerForm from "./customers/CustomerForm";
+import MilkEntryForm from "./customers/MilkEntryForm";
+import PaymentForm from "./customers/PaymentForm";
+
+import { createCustomerApi } from "./customers/customerApi";
 
 import "./CustomerManagement.css";
 
-const API_URL =
-  "https://bajrangi-milk-backend.onrender.com/api/admin/customers";
-
-const money = (value) =>
-  Number(value || 0).toLocaleString("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  });
-
 function CustomerManagement({ token, onAuthError }) {
   const [customers, setCustomers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [customer, setCustomer] = useState(null);
+
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-    const fetchCustomers = async () => {
-      try {
-        setLoading(true);
-        setError("");
+  const [modal, setModal] = useState("");
+  const [selectedItem, setSelectedItem] = useState(null);
 
-        const response = await fetch(API_URL, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          signal: controller.signal,
-        });
-
-        if (response.status === 401 || response.status === 403) {
-          onAuthError();
-          return;
-        }
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            result.message || "Unable to load customers."
-          );
-        }
-
-        if (!controller.signal.aborted) {
-          setCustomers(
-            Array.isArray(result.customers)
-              ? result.customers
-              : []
-          );
-        }
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(err.message || "Unable to load customers.");
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    if (token) {
-      fetchCustomers();
-    }
-
-    return () => controller.abort();
-  }, [token, onAuthError]);
-
-  const filteredCustomers = customers.filter((customer) => {
-    const query = search.toLowerCase().trim();
-
-    return [
-      customer.name,
-      customer.phone,
-      customer.address,
-    ].some((value) =>
-      String(value || "").toLowerCase().includes(query)
-    );
+  const [prices, setPrices] = useState({
+    cowPrice: 60,
+    buffaloPrice: 80,
   });
 
-  if (loading) {
-    return <div className="cm-loading">Loading customers...</div>;
-  }
+  const api = useMemo(
+    () => createCustomerApi(token, onAuthError),
+    [token, onAuthError]
+  );
 
-  if (error) {
-    return <div className="cm-error">{error}</div>;
-  }
+  // ==============================
+  // FETCH ALL CUSTOMERS
+  // ==============================
+
+  const loadCustomers = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await api.request();
+
+      setCustomers(
+        Array.isArray(data.customers)
+          ? data.customers
+          : []
+      );
+    } catch (err) {
+      setError(err.message || "Unable to load customers.");
+    } finally {
+      setLoading(false);
+    }
+  }, [api]);
+
+  // ==============================
+  // FETCH DEFAULT MILK PRICES
+  // ==============================
+
+  const loadPrices = useCallback(async () => {
+    try {
+      const settings = await api.getPrices();
+
+      setPrices({
+        cowPrice: settings.cowPrice ?? 60,
+        buffaloPrice: settings.buffaloPrice ?? 80,
+      });
+    } catch (err) {
+      console.error("Price loading error:", err);
+    }
+  }, [api]);
+
+  useEffect(() => {
+    if (!token) return;
+
+    loadCustomers();
+    loadPrices();
+  }, [token, loadCustomers, loadPrices]);
+
+  // ==============================
+  // AUTO HIDE SUCCESS MESSAGE
+  // ==============================
+
+  useEffect(() => {
+    if (!success) return;
+
+    const timer = setTimeout(() => {
+      setSuccess("");
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [success]);
+
+  // ==============================
+  // OPEN CUSTOMER DETAILS
+  // ==============================
+
+  const openCustomer = async (id) => {
+    try {
+      setBusy(true);
+      setError("");
+
+      const data = await api.request(`/${id}`);
+
+      setCustomer(data.customer || data);
+    } catch (err) {
+      setError(err.message || "Unable to load customer.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ==============================
+  // CLOSE MODAL
+  // ==============================
+
+  const closeModal = () => {
+    if (busy) return;
+
+    setModal("");
+    setSelectedItem(null);
+  };
+
+  // ==============================
+  // GET MILK RATE
+  // ==============================
+
+  const getRate = (milkType) => {
+    if (milkType === "Cow") {
+      return Number(
+        customer?.cowPrice ?? prices.cowPrice
+      );
+    }
+
+    return Number(
+      customer?.buffaloPrice ?? prices.buffaloPrice
+    );
+  };
+
+  // ==============================
+  // ADD / EDIT CUSTOMER
+  // ==============================
+
+  const saveCustomer = async (formData) => {
+    try {
+      setBusy(true);
+      setError("");
+
+      const isEdit = Boolean(selectedItem?._id);
+
+      const path = isEdit
+        ? `/${selectedItem._id}`
+        : "";
+
+      const payload = {
+        ...formData,
+        cowPrice:
+          formData.cowPrice === ""
+            ? null
+            : Number(formData.cowPrice),
+
+        buffaloPrice:
+          formData.buffaloPrice === ""
+            ? null
+            : Number(formData.buffaloPrice),
+      };
+
+      await api.request(path, {
+        method: isEdit ? "PUT" : "POST",
+        body: JSON.stringify(payload),
+      });
+
+      setModal("");
+      setSelectedItem(null);
+
+      setSuccess(
+        isEdit
+          ? "Customer updated successfully."
+          : "Customer added successfully."
+      );
+
+      await loadCustomers();
+
+      if (customer?._id && isEdit) {
+        await openCustomer(customer._id);
+      }
+    } catch (err) {
+      setError(err.message || "Unable to save customer.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ==============================
+  // DELETE CUSTOMER
+  // ==============================
+
+  const deleteCustomer = async (item) => {
+    const confirmed = window.confirm(
+      `Delete customer "${item.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setBusy(true);
+      setError("");
+
+      await api.request(`/${item._id}`, {
+        method: "DELETE",
+      });
+
+      if (customer?._id === item._id) {
+        setCustomer(null);
+      }
+
+      setSuccess("Customer deleted successfully.");
+
+      await loadCustomers();
+    } catch (err) {
+      setError(err.message || "Unable to delete customer.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ==============================
+  // ADD / EDIT MILK ENTRY
+  // ==============================
+
+  const saveMilkEntry = async (formData) => {
+    if (!customer?._id) return;
+
+    try {
+      setBusy(true);
+      setError("");
+
+      const isEdit = Boolean(selectedItem?._id);
+
+      const path = isEdit
+        ? `/${customer._id}/entries/${selectedItem._id}`
+        : `/${customer._id}/entries`;
+
+      await api.request(path, {
+        method: isEdit ? "PUT" : "POST",
+        body: JSON.stringify(formData),
+      });
+
+      setModal("");
+      setSelectedItem(null);
+
+      setSuccess(
+        isEdit
+          ? "Milk entry updated successfully."
+          : "Milk entry added successfully."
+      );
+
+      await openCustomer(customer._id);
+      await loadCustomers();
+    } catch (err) {
+      setError(err.message || "Unable to save milk entry.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ==============================
+  // DELETE MILK ENTRY
+  // ==============================
+
+  const deleteMilkEntry = async (entry) => {
+    if (!customer?._id) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this milk entry?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setBusy(true);
+      setError("");
+
+      await api.request(
+        `/${customer._id}/entries/${entry._id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      setSuccess("Milk entry deleted successfully.");
+
+      await openCustomer(customer._id);
+      await loadCustomers();
+    } catch (err) {
+      setError(err.message || "Unable to delete milk entry.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ==============================
+  // ADD / EDIT PAYMENT
+  // ==============================
+
+  const savePayment = async (formData) => {
+    if (!customer?._id) return;
+
+    try {
+      setBusy(true);
+      setError("");
+
+      const isEdit = Boolean(selectedItem?._id);
+
+      const path = isEdit
+        ? `/${customer._id}/payments/${selectedItem._id}`
+        : `/${customer._id}/payments`;
+
+      await api.request(path, {
+        method: isEdit ? "PUT" : "POST",
+        body: JSON.stringify(formData),
+      });
+
+      setModal("");
+      setSelectedItem(null);
+
+      setSuccess(
+        isEdit
+          ? "Payment updated successfully."
+          : "Payment added successfully."
+      );
+
+      await openCustomer(customer._id);
+      await loadCustomers();
+    } catch (err) {
+      setError(err.message || "Unable to save payment.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ==============================
+  // DELETE PAYMENT
+  // ==============================
+
+  const deletePayment = async (payment) => {
+    if (!customer?._id) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this payment?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setBusy(true);
+      setError("");
+
+      await api.request(
+        `/${customer._id}/payments/${payment._id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      setSuccess("Payment deleted successfully.");
+
+      await openCustomer(customer._id);
+      await loadCustomers();
+    } catch (err) {
+      setError(err.message || "Unable to delete payment.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ==============================
+  // MODAL OPEN FUNCTIONS
+  // ==============================
+
+  const openModal = (type, item = null) => {
+    setError("");
+    setSuccess("");
+    setSelectedItem(item);
+    setModal(type);
+  };
+
+  // ==============================
+  // MAIN UI
+  // ==============================
 
   return (
     <section className="cm-container">
-      <div className="cm-heading">
-        <div>
-          <span className="cm-eyebrow">CUSTOMER MANAGEMENT</span>
-          <h2>All Customers</h2>
-          <p>Manage your registered milk customers.</p>
-        </div>
 
-        <div className="cm-total">
-          <FaUsers />
-          <span>{customers.length} Customers</span>
-        </div>
-      </div>
+      {error && (
+        <div className="cm-error" role="alert">
+          <FaExclamationTriangle />
+          <span>{error}</span>
 
-      <div className="cm-search">
-        <FaSearch />
-        <input
-          type="search"
-          placeholder="Search by name, phone or address..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-
-      {filteredCustomers.length === 0 ? (
-        <div className="cm-empty">
-          <FaUsers />
-          <h3>No customers found</h3>
-          <p>Try another search.</p>
-        </div>
-      ) : (
-        <div className="cm-grid">
-          {filteredCustomers.map((customer) => (
-            <article className="cm-card" key={customer._id}>
-              <div className="cm-card-header">
-                <div className="cm-avatar">
-                  <FaUsers />
-                </div>
-
-                <div>
-                  <h3>{customer.name}</h3>
-                  <span>Customer</span>
-                </div>
-              </div>
-
-              <div className="cm-details">
-                <p>
-                  <FaPhone />
-                  {customer.phone || "—"}
-                </p>
-
-                <p>
-                  <FaMapMarkerAlt />
-                  {customer.address || "Address not available"}
-                </p>
-              </div>
-
-              <div className="cm-stats">
-                <div>
-                  <FaTint />
-                  <span>Total Milk</span>
-                  <strong>{customer.totalLitres || 0} L</strong>
-                </div>
-
-                <div>
-                  <FaMoneyBillWave />
-                  <span>Total Bill</span>
-                  <strong>{money(customer.totalBill)}</strong>
-                </div>
-
-                <div>
-                  <FaWallet />
-                  <span>Pending</span>
-                  <strong>{money(customer.due)}</strong>
-                </div>
-
-                <div>
-                  <FaCoins />
-                  <span>Advance</span>
-                  <strong>{money(customer.advance)}</strong>
-                </div>
-              </div>
-            </article>
-          ))}
+          <button
+            type="button"
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
+            <FaTimes />
+          </button>
         </div>
       )}
+
+      {success && (
+        <div className="cm-success" role="status">
+          {success}
+        </div>
+      )}
+
+      {/* CUSTOMER LIST */}
+
+      {!customer ? (
+        <CustomerList
+          customers={customers}
+          search={search}
+          setSearch={setSearch}
+          loading={loading}
+          busy={busy}
+          onAdd={() => openModal("customer")}
+          onOpen={openCustomer}
+          onEdit={(item) =>
+            openModal("customer", item)
+          }
+          onDelete={deleteCustomer}
+        />
+      ) : (
+
+        /* CUSTOMER DETAILS */
+
+        <CustomerDetails
+          customer={{
+            ...customer,
+            entries: customer.entries || [],
+            payments: customer.payments || [],
+          }}
+          busy={busy}
+
+          onBack={() => {
+            setCustomer(null);
+            setError("");
+            loadCustomers();
+          }}
+
+          onEdit={() =>
+            openModal("customer", customer)
+          }
+
+          onDelete={() =>
+            deleteCustomer(customer)
+          }
+
+          onAddEntry={() =>
+            openModal("entry")
+          }
+
+          onEditEntry={(entry) =>
+            openModal("entry", entry)
+          }
+
+          onDeleteEntry={deleteMilkEntry}
+
+          onAddPayment={() =>
+            openModal("payment")
+          }
+
+          onEditPayment={(payment) =>
+            openModal("payment", payment)
+          }
+
+          onDeletePayment={deletePayment}
+        />
+      )}
+
+      {/* MODAL */}
+
+      {modal && (
+        <div
+          className="cm-modal-overlay"
+          onClick={closeModal}
+        >
+          <div
+            className="cm-modal"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+          >
+
+            {error && (
+              <div className="cm-error" role="alert">
+                {error}
+              </div>
+            )}
+
+            {/* ADD / EDIT CUSTOMER */}
+
+            {modal === "customer" && (
+              <CustomerForm
+                item={selectedItem}
+                busy={busy}
+                onClose={closeModal}
+                onSave={saveCustomer}
+              />
+            )}
+
+            {/* ADD / EDIT MILK ENTRY */}
+
+            {modal === "entry" && (
+              <MilkEntryForm
+                item={selectedItem}
+                busy={busy}
+                getRate={getRate}
+                onClose={closeModal}
+                onSave={saveMilkEntry}
+              />
+            )}
+
+            {/* ADD / EDIT PAYMENT */}
+
+            {modal === "payment" && (
+              <PaymentForm
+                item={selectedItem}
+                busy={busy}
+                onClose={closeModal}
+                onSave={savePayment}
+              />
+            )}
+
+          </div>
+        </div>
+      )}
+
     </section>
   );
 }
