@@ -1,4 +1,3 @@
-
 const jwt = require("jsonwebtoken");
 
 function adminAuth(req, res, next) {
@@ -25,7 +24,7 @@ function adminAuth(req, res, next) {
 
     req.admin = decoded;
     next();
-  } catch (error) {
+  } catch {
     return res.status(401).json({
       success: false,
       message: "Invalid or expired session.",

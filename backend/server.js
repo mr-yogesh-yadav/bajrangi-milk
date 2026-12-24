@@ -3,14 +3,19 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const rateLimit = require("express-rate-limit");
 
 const Settings = require("./models/Settings");
 const Order = require("./models/Order");
 
 const adminRoutes = require("./routes/adminRoutes");
 const customerRoutes = require("./routes/customerRoutes");
+const customerPortalRoutes = require("./routes/customerPortalRoutes");
 
 const app = express();
+
+// Render runs behind a proxy; needed for per-visitor rate limits.
+app.set("trust proxy", 1);
 
 const allowedOrigins = [
   "http://localhost:5173",
@@ -26,16 +31,20 @@ app.use(
 
       return callback(new Error("Not allowed by CORS"));
     },
-  })
+  }),
 );
 
-app.use(express.json());
+app.disable("x-powered-by");
+app.use(express.json({ limit: "20kb" }));
 
 // Admin routes
 app.use("/api/admin", adminRoutes);
 
 // Customer management routes
 app.use("/api/admin/customers", customerRoutes);
+
+// Customer portal routes
+app.use("/api/customer", customerPortalRoutes);
 
 // Test API
 app.get("/", (req, res) => {
@@ -61,7 +70,7 @@ app.get("/api/prices", async (req, res) => {
         Buffalo: settings.buffaloPrice,
       },
     });
-  } catch (error) {
+  } catch {
     return res.status(500).json({
       success: false,
       message: "Unable to fetch milk prices.",
@@ -69,45 +78,36 @@ app.get("/api/prices", async (req, res) => {
   }
 });
 
-// Create new order
-app.post("/api/orders", async (req, res) => {
-  try {
-    const {
-      name,
-      phone,
-      address,
-      milkType,
-      quantity,
-      instructions,
-    } = req.body;
+// Stops one visitor from flooding the order list.
+const orderLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  message: {
+    success: false,
+    message: "Too many orders. Please try again later.",
+  },
+});
 
-    if (
-      !name ||
-      !phone ||
-      !address ||
-      !milkType ||
-      quantity === undefined
-    ) {
+// Create new order
+app.post("/api/orders", orderLimiter, async (req, res) => {
+  try {
+    const { name, phone, address, milkType, quantity, instructions } = req.body;
+
+    if (!name || !phone || !address || !milkType || quantity === undefined) {
       return res.status(400).json({
         success: false,
         message: "Please fill all required fields.",
       });
     }
 
-    if (
-      typeof name !== "string" ||
-      !/^[A-Za-z ]{4,50}$/.test(name.trim())
-    ) {
+    if (typeof name !== "string" || !/^[A-Za-z ]{4,50}$/.test(name.trim())) {
       return res.status(400).json({
         success: false,
         message: "Invalid customer name.",
       });
     }
 
-    if (
-      typeof phone !== "string" ||
-      !/^[6-9][0-9]{9}$/.test(phone)
-    ) {
+    if (typeof phone !== "string" || !/^[6-9][0-9]{9}$/.test(phone)) {
       return res.status(400).json({
         success: false,
         message: "Invalid mobile number.",
@@ -132,11 +132,7 @@ app.post("/api/orders", async (req, res) => {
       });
     }
 
-    if (
-      !Number.isInteger(quantity) ||
-      quantity < 1 ||
-      quantity > 50
-    ) {
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
       return res.status(400).json({
         success: false,
         message: "Quantity must be between 1 and 50 litres.",
@@ -145,8 +141,7 @@ app.post("/api/orders", async (req, res) => {
 
     if (
       instructions !== undefined &&
-      (typeof instructions !== "string" ||
-        instructions.trim().length > 150)
+      (typeof instructions !== "string" || instructions.trim().length > 150)
     ) {
       return res.status(400).json({
         success: false,
@@ -164,9 +159,7 @@ app.post("/api/orders", async (req, res) => {
     }
 
     const pricePerLitre =
-      milkType === "Cow"
-        ? settings.cowPrice
-        : settings.buffaloPrice;
+      milkType === "Cow" ? settings.cowPrice : settings.buffaloPrice;
 
     if (
       typeof pricePerLitre !== "number" ||
@@ -179,9 +172,7 @@ app.post("/api/orders", async (req, res) => {
       });
     }
 
-    const totalAmount = Number(
-      (pricePerLitre * quantity).toFixed(2)
-    );
+    const totalAmount = Number((pricePerLitre * quantity).toFixed(2));
 
     const newOrder = await Order.create({
       name: name.trim(),
@@ -214,6 +205,16 @@ app.post("/api/orders", async (req, res) => {
       message: "Something went wrong. Please try again.",
     });
   }
+});
+
+// Never send stack traces to visitors.
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  console.error("Request Error:", error.message);
+  return res.status(error.status || 500).json({
+    success: false,
+    message: "Request could not be processed.",
+  });
 });
 
 // MongoDB connection

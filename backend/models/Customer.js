@@ -36,6 +36,12 @@ const customerSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+
+    passwordHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
   },
   { timestamps: true }
 );

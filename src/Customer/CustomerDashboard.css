@@ -1,0 +1,173 @@
+.cd-page {
+  min-height: 100vh;
+  padding: 32px 20px;
+  background: #f8f5ec;
+  color: #26352b;
+  font-family: "DM Sans", sans-serif;
+}
+
+.cd-page * {
+  box-sizing: border-box;
+}
+
+.cd-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.cd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cd-label {
+  color: #708567;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.cd-header h1 {
+  margin: 8px 0 0;
+  color: #183d2b;
+  font-size: clamp(26px, 4vw, 38px);
+}
+
+.cd-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #183d2b;
+  color: white;
+  cursor: pointer;
+}
+
+.cd-profile,
+.cd-stat,
+.cd-panel {
+  border: 1px solid #e5e1d6;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.cd-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  background: #e9eddf;
+}
+
+.cd-profile-icon,
+.cd-stat-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #183d2b;
+  color: #e8c96a;
+  font-size: 20px;
+}
+
+.cd-profile h2,
+.cd-profile p {
+  margin: 4px 0;
+}
+
+.cd-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cd-stat,
+.cd-panel {
+  padding: 22px;
+}
+
+.cd-stat p {
+  margin: 16px 0 6px;
+  color: #68766b;
+  font-size: 14px;
+}
+
+.cd-stat h3 {
+  margin: 0;
+  color: #183d2b;
+  font-size: 25px;
+}
+
+.cd-panel {
+  margin-bottom: 20px;
+}
+
+.cd-panel h2 {
+  margin: 0 0 18px;
+  color: #183d2b;
+  font-size: 22px;
+}
+
+.cd-table-wrap {
+  overflow-x: auto;
+}
+
+.cd-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cd-panel th,
+.cd-panel td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e5e1d6;
+  font-size: 14px;
+}
+
+.cd-panel th {
+  background: #e9eddf;
+  color: #183d2b;
+}
+
+.cd-advance {
+  color: #28643a;
+  font-weight: 600;
+}
+
+@media (max-width: 850px) {
+  .cd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .cd-page {
+    padding: 20px 12px;
+  }
+
+  .cd-stats {
+    gap: 10px;
+  }
+
+  .cd-stat,
+  .cd-panel,
+  .cd-profile {
+    padding: 14px;
+  }
+
+  .cd-stat h3 {
+    font-size: 20px;
+  }
+}

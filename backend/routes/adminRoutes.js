@@ -1,4 +1,3 @@
-
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -42,7 +41,7 @@ router.post("/login", loginLimiter, async (req, res) => {
 
     const validPassword = await bcrypt.compare(
       password,
-      process.env.ADMIN_PASSWORD_HASH
+      process.env.ADMIN_PASSWORD_HASH,
     );
 
     if (!validUsername || !validPassword) {
@@ -52,11 +51,9 @@ router.post("/login", loginLimiter, async (req, res) => {
       });
     }
 
-    const token = jwt.sign(
-      { role: "admin" },
-      process.env.JWT_SECRET,
-      { expiresIn: "2h" }
-    );
+    const token = jwt.sign({ role: "admin" }, process.env.JWT_SECRET, {
+      expiresIn: "2h",
+    });
 
     return res.json({
       success: true,
@@ -102,12 +99,7 @@ router.patch("/orders/:id/status", adminAuth, async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
 
-    const allowedStatuses = [
-      "Pending",
-      "Confirmed",
-      "Delivered",
-      "Cancelled",
-    ];
+    const allowedStatuses = ["Pending", "Confirmed", "Delivered", "Cancelled"];
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({
@@ -126,7 +118,7 @@ router.patch("/orders/:id/status", adminAuth, async (req, res) => {
     const order = await Order.findByIdAndUpdate(
       id,
       { status },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     if (!order) {
@@ -200,7 +192,7 @@ router.get("/settings", adminAuth, async (req, res) => {
       success: true,
       settings,
     });
-  } catch (error) {
+  } catch {
     res.status(500).json({
       success: false,
       message: "Unable to fetch settings.",
@@ -231,11 +223,7 @@ router.patch("/settings", adminAuth, async (req, res) => {
     }
 
     for (const price of Object.values(updates)) {
-      if (
-        typeof price !== "number" ||
-        !Number.isFinite(price) ||
-        price <= 0
-      ) {
+      if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) {
         return res.status(400).json({
           success: false,
           message: "Milk price must be a valid non-negative number.",
@@ -251,7 +239,7 @@ router.patch("/settings", adminAuth, async (req, res) => {
         upsert: true,
         runValidators: true,
         setDefaultsOnInsert: true,
-      }
+      },
     );
 
     res.status(200).json({
@@ -259,7 +247,7 @@ router.patch("/settings", adminAuth, async (req, res) => {
       message: "Milk prices updated successfully.",
       settings,
     });
-  } catch (error) {
+  } catch {
     res.status(500).json({
       success: false,
       message: "Unable to update milk prices.",

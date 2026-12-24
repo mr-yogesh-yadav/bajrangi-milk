@@ -1,12 +1,11 @@
 const express = require("express");
 const router = express.Router();
 const mongoose = require("mongoose");
-
+const bcrypt = require("bcryptjs");
 const Customer = require("../models/Customer");
 const MilkEntry = require("../models/MilkEntry");
 const CustomerPayment = require("../models/CustomerPayment");
 const adminAuth = require("../middleware/adminAuth");
-
 router.use(adminAuth);
 
 const round = (value) => Math.round(value * 100) / 100;
@@ -62,32 +61,24 @@ router.param("paymentId", (req, res, next, id) => {
 // Customer summary
 async function getSummary(customerId) {
   const [entries, payments] = await Promise.all([
-    MilkEntry.find({ customer: customerId })
-      .sort({ date: -1, createdAt: -1 }),
+    MilkEntry.find({ customer: customerId }).sort({ date: -1, createdAt: -1 }),
 
-    CustomerPayment.find({ customer: customerId })
-      .sort({ date: -1, createdAt: -1 }),
+    CustomerPayment.find({ customer: customerId }).sort({
+      date: -1,
+      createdAt: -1,
+    }),
   ]);
 
   const totalLitres = round(
-    entries.reduce(
-      (sum, entry) => sum + Number(entry.quantity || 0),
-      0
-    )
+    entries.reduce((sum, entry) => sum + Number(entry.quantity || 0), 0),
   );
 
   const totalBill = round(
-    entries.reduce(
-      (sum, entry) => sum + Number(entry.totalAmount || 0),
-      0
-    )
+    entries.reduce((sum, entry) => sum + Number(entry.totalAmount || 0), 0),
   );
 
   const paid = round(
-    payments.reduce(
-      (sum, payment) => sum + Number(payment.amount || 0),
-      0
-    )
+    payments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0),
   );
 
   const balance = round(totalBill - paid);
@@ -169,13 +160,23 @@ function entryData(body) {
 // Add customer
 router.post("/", async (req, res) => {
   try {
-    const customer = await Customer.create(
-      customerData(req.body)
-    );
+    const { password } = req.body;
+
+    if (typeof password !== "string" || password.length < 8) {
+      return fail(res, 400, "Password must be at least 8 characters.");
+    }
+
+    const customer = await Customer.create({
+      ...customerData(req.body),
+      passwordHash: await bcrypt.hash(password, 12),
+    });
+
+    const result = customer.toObject();
+    delete result.passwordHash;
 
     res.status(201).json({
       success: true,
-      customer,
+      customer: result,
     });
   } catch (error) {
     fail(
@@ -183,7 +184,7 @@ router.post("/", async (req, res) => {
       400,
       error.code === 11000
         ? "Customer already exists with this phone."
-        : error.message
+        : error.message,
     );
   }
 });
@@ -191,19 +192,20 @@ router.post("/", async (req, res) => {
 // All customers
 router.get("/", async (req, res) => {
   try {
-    const customers = await Customer.find()
-      .sort({ createdAt: -1 });
+    const customers = await Customer.find().sort({ createdAt: -1 });
 
     const result = await Promise.all(
       customers.map(async (customer) => {
         const summary = await getSummary(customer._id);
-        const { entries, payments, ...totals } = summary;
+        const totals = { ...summary };
 
+        delete totals.entries;
+        delete totals.payments;
         return {
           ...customer.toObject(),
           ...totals,
         };
-      })
+      }),
     );
 
     res.json({
@@ -240,12 +242,21 @@ router.get("/:id", async (req, res) => {
 router.put("/:id", async (req, res) => {
   try {
     const updates = customerData(req.body);
+    const { password } = req.body;
+
+    if (password !== undefined && password !== "") {
+      if (typeof password !== "string" || password.length < 8) {
+        return fail(res, 400, "Password must be at least 8 characters.");
+      }
+
+      updates.passwordHash = await bcrypt.hash(password, 12);
+    }
 
     const customer = await Customer.findByIdAndUpdate(
       req.params.id,
       { $set: updates },
-      { new: true, runValidators: true }
-    );
+      { new: true, runValidators: true },
+    ).select("-passwordHash");
 
     if (!customer) {
       return fail(res, 404, "Customer not found");
@@ -262,7 +273,7 @@ router.put("/:id", async (req, res) => {
       400,
       error.code === 11000
         ? "This phone number is already registered."
-        : error.message
+        : error.message,
     );
   }
 });
@@ -332,7 +343,7 @@ router.put("/:id/entries/:entryId", async (req, res) => {
         customer: req.params.id,
       },
       { $set: updates },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     if (!entry) {
@@ -424,7 +435,7 @@ router.put("/:id/payments/:paymentId", async (req, res) => {
           note: String(note || ""),
         },
       },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     if (!payment) {

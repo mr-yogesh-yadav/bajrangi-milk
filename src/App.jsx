@@ -14,6 +14,8 @@ import FloatingContact from "./Component/FloatingContact";
 import AdminLogin from "./Admin/AdminLogin";
 import AdminDashboard from "./Admin/AdminDashboard";
 
+import CustomerLogin from "./Customer/CustomerLogin";
+import CustomerDashboard from "./Customer/CustomerDashboard";
 function Home() {
   return (
     <>
@@ -38,6 +40,11 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/admin" element={<AdminLogin />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/customer-login" element={<CustomerLogin />} />
+        <Route
+  path="/customer/dashboard"
+  element={<CustomerDashboard />}
+/>
       </Routes>
     </BrowserRouter>
   );

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useState, useMemo, useCallback } from "react";
 import "./CustomerManagement.css";
 
 import { createCustomerApi } from "./customer-management/customerApi";
@@ -20,15 +21,20 @@ function CustomerManagement({ token, onAuthError }) {
   const [editing, setEditing] = useState(null);
   const [prices, setPrices] = useState({});
 
-  const api = createCustomerApi(token, onAuthError);
+  // API instance only changes when authentication dependencies change.
+  const api = useMemo(
+    () => createCustomerApi(token, onAuthError),
+    [token, onAuthError]
+  );
 
   const clearNotice = () => {
     setError("");
     setMessage("");
   };
 
-  const loadCustomers = async () => {
+  const loadCustomers = useCallback(async () => {
     setLoading(true);
+
     try {
       const data = await api.request();
       setCustomers(data.customers || []);
@@ -37,19 +43,45 @@ function CustomerManagement({ token, onAuthError }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [api]);
 
+  // Load customers and milk prices when API authentication changes.
   useEffect(() => {
-    if (!token) return;
+  if (!token) return;
 
-    loadCustomers();
+  let active = true;
 
-    api.getPrices()
-      .then(setPrices)
-      .catch(() => {
-        // Default rate unavailable ho to manual rate enter kar sakte hain.
-      });
-  }, [token]);
+  api.request()
+    .then((data) => {
+      if (active) {
+        setCustomers(data.customers || []);
+      }
+    })
+    .catch((err) => {
+      if (active) {
+        setError(err.message);
+      }
+    })
+    .finally(() => {
+      if (active) {
+        setLoading(false);
+      }
+    });
+
+  api.getPrices()
+    .then((data) => {
+      if (active) {
+        setPrices(data);
+      }
+    })
+    .catch(() => {
+      // Manual rate enter kar sakte hain.
+    });
+
+  return () => {
+    active = false;
+  };
+}, [token, api]);
 
   const loadCustomer = async (id) => {
     const data = await api.request(`/${id}`);
@@ -69,6 +101,7 @@ function CustomerManagement({ token, onAuthError }) {
   const openCustomer = async (id) => {
     clearNotice();
     setBusy(true);
+
     try {
       await loadCustomer(id);
     } catch (err) {
@@ -86,6 +119,7 @@ function CustomerManagement({ token, onAuthError }) {
 
   const closeModal = () => {
     if (busy) return;
+
     setModal("");
     setEditing(null);
     setError("");
@@ -94,6 +128,7 @@ function CustomerManagement({ token, onAuthError }) {
   const saveCustomer = async (form) => {
     clearNotice();
     setBusy(true);
+
     try {
       await api.request(editing ? `/${editing._id}` : "", {
         method: editing ? "PUT" : "POST",
@@ -101,10 +136,17 @@ function CustomerManagement({ token, onAuthError }) {
       });
 
       setModal("");
-      if (selected) await loadCustomer(selected._id);
+
+      if (selected) {
+        await loadCustomer(selected._id);
+      }
+
       await loadCustomers();
+
       setMessage(
-        editing ? "Customer updated successfully!" : "Customer added successfully!"
+        editing
+          ? "Customer updated successfully!"
+          : "Customer added successfully!"
       );
     } catch (err) {
       setError(err.message);
@@ -117,14 +159,20 @@ function CustomerManagement({ token, onAuthError }) {
     const confirmed = window.confirm(
       `Delete ${customer.name}?\n\nAll milk entries and payment history will also be permanently deleted.`
     );
+
     if (!confirmed) return;
 
     clearNotice();
     setBusy(true);
+
     try {
-      await api.request(`/${customer._id}`, { method: "DELETE" });
+      await api.request(`/${customer._id}`, {
+        method: "DELETE",
+      });
+
       setSelected(null);
       await loadCustomers();
+
       setMessage("Customer and complete history deleted!");
     } catch (err) {
       setError(err.message);
@@ -136,8 +184,10 @@ function CustomerManagement({ token, onAuthError }) {
   const saveHistory = async (type, form) => {
     clearNotice();
     setBusy(true);
+
     try {
-      const path = `/${selected._id}/${type}` +
+      const path =
+        `/${selected._id}/${type}` +
         (editing ? `/${editing._id}` : "");
 
       await api.request(path, {
@@ -146,7 +196,9 @@ function CustomerManagement({ token, onAuthError }) {
       });
 
       setModal("");
+
       await loadCustomer(selected._id);
+
       setMessage(
         `${type === "entries" ? "Milk entry" : "Payment"} ${
           editing ? "updated" : "saved"
@@ -161,15 +213,19 @@ function CustomerManagement({ token, onAuthError }) {
 
   const deleteHistory = async (type, item) => {
     const label = type === "entries" ? "milk entry" : "payment";
+
     if (!window.confirm(`Delete this ${label}?`)) return;
 
     clearNotice();
     setBusy(true);
+
     try {
       await api.request(`/${selected._id}/${type}/${item._id}`, {
         method: "DELETE",
       });
+
       await loadCustomer(selected._id);
+
       setMessage(`${label} deleted successfully!`);
     } catch (err) {
       setError(err.message);

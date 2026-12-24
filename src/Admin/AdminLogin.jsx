@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaLock, FaUserShield, FaArrowRight } from "react-icons/fa";
@@ -35,7 +34,7 @@ function AdminLogin() {
             username: username.trim(),
             password,
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -47,7 +46,7 @@ function AdminLogin() {
 
       sessionStorage.setItem("adminToken", data.token);
       navigate("/admin/dashboard");
-    } catch (error) {
+    } catch {
       setError("Unable to connect. Please try again.");
     } finally {
       setLoading(false);
