@@ -1,74 +1,183 @@
-.cm-container {
-  width: 100%;
-  padding: 24px;
-  box-sizing: border-box;
+/* ================================
+   THEME TOKENS (MATCHING NAVBAR)
+================================ */
+:root {
+  --cm-bg: #141414;
+  --cm-card: #1b1e18;
+  --cm-card-hover: #23281f;
+  --cm-sage: #BDDA9F;
+  --cm-sage-soft: rgba(189, 218, 159, 0.14);
+  --cm-sage-border: rgba(189, 218, 159, 0.24);
+  --cm-pink: #E9145E;
+  --cm-pink-hover: #ff2672;
+  --cm-white: #ffffff;
+  --cm-muted: #b8bdb3;
+  --cm-error: #ff6b8b;
+  --cm-error-bg: rgba(233, 20, 94, 0.14);
 }
 
+/* ================================
+   KEYFRAMES
+================================ */
+@keyframes cmFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cmModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ================================
+   MAIN CONTAINER
+================================ */
+.cm-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 28px auto 72px;
+  padding: 36px;
+  box-sizing: border-box;
+
+  background: var(--cm-bg);
+  color: var(--cm-white);
+  border: 1px solid var(--cm-sage-border);
+  border-radius: 36px;
+  box-shadow: 0 24px 60px rgba(20, 20, 20, 0.22);
+  animation: cmFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ================================
+   ALERTS (ERROR & SUCCESS)
+================================ */
+.cm-error,
+.cm-success {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.cm-error {
+  color: var(--cm-error);
+  background: var(--cm-error-bg);
+  border: 1px solid rgba(233, 20, 94, 0.42);
+}
+
+.cm-error span {
+  flex: 1;
+  text-align: left;
+}
+
+.cm-error button {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(233, 20, 94, 0.35);
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.45);
+  color: var(--cm-error);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.cm-error button:hover {
+  background: var(--cm-pink);
+  color: var(--cm-white);
+  transform: rotate(90deg);
+}
+
+.cm-success {
+  color: var(--cm-sage);
+  background: var(--cm-sage-soft);
+  border: 1px solid var(--cm-sage-border);
+  animation: cmFadeUp 0.35s ease both;
+}
+
+/* ================================
+   MODAL OVERLAY & DIALOG
+================================ */
 .cm-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(5px);
-  z-index: 9999;
+  z-index: 1100;
+  padding: 20px;
+  box-sizing: border-box;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  padding: 20px;
+  background: rgba(10, 12, 10, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .cm-modal {
   width: 100%;
-  max-width: 520px;
-  max-height: 90vh;
+  max-width: 560px;
+  max-height: 88vh;
   overflow-y: auto;
+  padding: 28px;
+  box-sizing: border-box;
 
-  background: #ffffff;
-  border-radius: 18px;
-  padding: 24px;
-
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  background: var(--cm-card);
+  color: var(--cm-white);
+  border: 1px solid rgba(189, 218, 159, 0.32);
+  border-radius: 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+  text-align: left;
+  animation: cmModalIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.cm-error {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  padding: 14px 18px;
-  margin-bottom: 18px;
-
-  color: #b91c1c;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
-}
-
-.cm-error button {
-  margin-left: auto;
-  border: none;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-.cm-success {
-  padding: 14px 18px;
-  margin-bottom: 18px;
-
-  color: #166534;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 10px;
-}
-
-@media (max-width: 768px) {
+/* ================================
+   RESPONSIVE
+================================ */
+@media (max-width: 760px) {
   .cm-container {
-    padding: 14px;
+    width: calc(100% - 24px);
+    margin: 18px auto 52px;
+    padding: 22px 18px;
+    border-radius: 26px;
   }
 
   .cm-modal {
-    padding: 18px;
+    padding: 22px 18px;
+    border-radius: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-container,
+  .cm-error,
+  .cm-success,
+  .cm-error button,
+  .cm-modal {
+    animation: none;
+    transition: none;
   }
 }
