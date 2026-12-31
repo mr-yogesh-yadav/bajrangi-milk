@@ -60,7 +60,7 @@ function AdminLogin() {
           <FaUserShield />
         </div>
 
-        <span className="admin-login-label">BAJRANGI MILK</span>
+        <span className="admin-login-label">Bajrangi Milk Man</span>
 
         <h1>Welcome Back</h1>
 

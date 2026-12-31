@@ -472,7 +472,7 @@ function AdminDashboard() {
 
           <div>
             <span className="topbar-small">
-              BAJRANGI MILK / ADMIN
+              Bajrangi Milk Man / ADMIN
             </span>
 
             <h2>{activePage}</h2>

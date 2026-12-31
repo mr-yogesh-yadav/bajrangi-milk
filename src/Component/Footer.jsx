@@ -131,7 +131,7 @@ function Footer() {
         </Reveal>
 
         <div className="footer-bottom">
-          <p>© 2026 Bajrangi Dairy. All Rights Reserved.</p>
+          <p>© 2026 Bajrangi Milk Man. All Rights Reserved.</p>
 
           <p>Made with care for every family.</p>
         </div>

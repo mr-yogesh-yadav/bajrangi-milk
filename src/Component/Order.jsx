@@ -221,7 +221,7 @@ function Order() {
               <p>Your Order Has Been Placed Successfully.</p>
 
               <span>
-                Thank you for choosing Bajrangi Milk.
+                Thank you for choosing Bajrangi Milk Man.
                 Your fresh milk order is received.
               </span>
             </div>
@@ -409,7 +409,7 @@ function Order() {
               )}
 
               <p className="order-note">
-                Your order details will be securely submitted to Bajrangi Milk.
+                Your order details will be securely submitted to Bajrangi Milk Man.
               </p>
             </form>
           )}

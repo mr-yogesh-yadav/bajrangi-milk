@@ -8,7 +8,7 @@ function FloatingContact() {
       <a
         href="tel:+919571973691"
         className="floating-btn floating-call"
-        aria-label="Call Bajrangi Milk"
+        aria-label="Call Bajrangi Milk Man"
       >
         <span className="floating-icon">
           <FaPhone />

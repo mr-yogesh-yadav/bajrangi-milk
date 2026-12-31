@@ -18,16 +18,18 @@ function Hero() {
 
           <Reveal delay={100}>
             <h1 className="hero-heading">
-              Nature&apos;s Goodness,
-              <span>Delivered Fresh.</span>
-            </h1>
+  Fresh & Pure Milk,
+  <span>Delivered in Jaipur.</span>
+</h1>
           </Reveal>
 
           <Reveal delay={200}>
             <p className="hero-text">
-              Experience the purity of fresh cow and buffalo milk.
-              Naturally sourced, carefully delivered to your doorstep
-              every single day.
+              Enjoy fresh cow milk and buffalo milk with Bajrangi Milk Man, your
+              trusted choice for fresh milk delivery in Jaipur. Get quality milk
+              delivered to your doorstep every day with convenient home
+              delivery. Choose Bajrangi Milk Man for fresh and reliable daily milk
+              delivery in Jaipur, Rajasthan.
             </p>
           </Reveal>
 
@@ -46,7 +48,9 @@ function Hero() {
           <Reveal delay={400}>
             <div className="hero-bottom">
               <div className="hero-stat">
-                <h3><CountUp end={100} suffix="%" /></h3>
+                <h3>
+                  <CountUp end={100} suffix="%" />
+                </h3>
                 <span>Fresh Milk</span>
               </div>
 
@@ -61,12 +65,16 @@ function Hero() {
               </div>
 
               <div className="hero-stat">
-                <h3><CountUp end={300} suffix="+" /></h3>
+                <h3>
+                  <CountUp end={300} suffix="+" />
+                </h3>
                 <span>Happy Customers</span>
               </div>
 
               <div className="hero-stat">
-                <h3><CountUp end={100} suffix="%" /></h3>
+                <h3>
+                  <CountUp end={100} suffix="%" />
+                </h3>
                 <span>Trusted</span>
               </div>
             </div>
@@ -79,7 +87,7 @@ function Hero() {
             <div className="hero-image-box">
               <img
                 src={heroImg}
-                alt="Fresh Bajrangi Milk Bottle"
+                alt="Fresh Bajrangi Milk Man Bottle"
                 className="hero-img"
               />
 
@@ -87,11 +95,15 @@ function Hero() {
 
               <div className="hero-image-label">
                 <span>PURE &amp; NATURAL</span>
-                <h3>From Farm<br />To Family.</h3>
+                <h3>
+                  From Farm
+                  <br />
+                  To Family.
+                </h3>
               </div>
 
               <div className="hero-image-bottom">
-                <span>BAJRANGI MILK</span>
+                <span>Bajrangi Milk Man</span>
                 <span>EST. WITH CARE ✳</span>
               </div>
             </div>

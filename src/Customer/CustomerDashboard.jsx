@@ -161,7 +161,7 @@ function CustomerDashboard() {
       <div className="cd-container">
         <header className="cd-header">
           <div>
-            <span className="cd-label">BAJRANGI MILK</span>
+            <span className="cd-label">Bajrangi Milk Man</span>
             <h1>Customer Dashboard</h1>
           </div>
 

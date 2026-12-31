@@ -46,7 +46,7 @@ function Delivery() {
 
                 <p>
                   Start every morning with fresh milk goodness.
-                  Order your favourite milk from Bajrangi milk
+                  Order your favourite milk from Bajrangi Milk Man
                   and get it delivered to your doorstep.
                 </p>
 

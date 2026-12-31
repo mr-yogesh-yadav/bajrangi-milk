@@ -47,7 +47,7 @@ function About() {
 
             <Reveal delay={200}>
               <p className="about-desc">
-                At Bajrangi Milk, we believe every family deserves milk that is
+                At Bajrangi Milk Man, we believe every family deserves milk that is
                 fresh, wholesome, and completely honest. Starting from local
                 farms in Jaipur, we bring pure cow and buffalo milk straight to
                 your doorstep every morning.
@@ -75,7 +75,7 @@ function About() {
               <div className="about-image-box">
                 <img
                   src={aboutImg}
-                  alt="Bajrangi Milk Farm Story"
+                  alt="Bajrangi Milk Man Farm Story"
                   className="about-img"
                   loading="lazy"
                 />

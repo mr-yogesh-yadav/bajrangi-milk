@@ -48,7 +48,7 @@ app.use("/api/customer", customerPortalRoutes);
 
 // Test API
 app.get("/", (req, res) => {
-  res.send("Bajrangi Milk Backend is Running!");
+  res.send("Bajrangi Milk Man Backend is Running!");
 });
 
 // Public milk prices

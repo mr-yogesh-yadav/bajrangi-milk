@@ -73,7 +73,7 @@ function CustomerLogin() {
         </div>
 
         <span className="customer-login-label">
-          BAJRANGI MILK
+          Bajrangi Milk Man
         </span>
 
         <h1>Customer Login</h1>
@@ -156,7 +156,7 @@ function CustomerLogin() {
         </form>
 
         <p className="customer-login-help">
-          Password nahi mila ya bhool gaye? Bajrangi Milk
+          Password nahi mila ya bhool gaye? Bajrangi Milk Man
           owner se contact karein.
         </p>
 

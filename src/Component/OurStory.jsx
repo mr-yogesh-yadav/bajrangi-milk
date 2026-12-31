@@ -22,7 +22,7 @@ function OurStory() {
               <div className="story-image">
                 <img
                   src={milkFarmImage}
-                  alt="Bajrangi dairy farm"
+                  alt="Bajrangi Milk Man farm"
                   loading="lazy"
                 />
                 <div className="story-image-overlay" />
@@ -48,7 +48,7 @@ function OurStory() {
                 </h2>
 
                 <p>
-                  At Bajrangi Milk, we believe that good milk
+                  At Bajrangi Milk Man, we believe that good milk
                   begins with care. Our goal is to bring fresh
                   cow and buffalo milk straight to your doorstep.
                 </p>
@@ -66,7 +66,7 @@ function OurStory() {
                 </a>
 
                 <div className="story-signature">
-                  <span>BAJRANGI MILK</span>
+                  <span>Bajrangi Milk Man</span>
                   <p>Freshness You Can Trust.</p>
                 </div>
               </div>
